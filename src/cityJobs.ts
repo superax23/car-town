@@ -1,3 +1,4 @@
+import { describe, type Speak } from './english'
 import { finishTrip } from './cityResults'
 import { seeVehicle } from './progress'
 import { illustrate, actionArt } from './actionArt'
@@ -9,7 +10,7 @@ import { passenger } from './passengers'
 import { cityWorld, blockLength, riders, facePoint } from './cityWorld'
 import { setHeader } from './header'
 import { travel } from './condition'
-import { palette, paintIndex } from './fleet'
+import { fleet, palette, paintIndex } from './fleet'
 import type { createCar } from './car'
 import './cityJobs.css'
 
@@ -42,7 +43,7 @@ export function startJob(
   key: Job,
   car: ReturnType<typeof createCar>,
   ui: HTMLElement,
-  say: (text: string) => void,
+  say: Speak,
   tone: (hz: number, duration?: number, delay?: number) => void,
   effect: (id: number, action: Parameters<typeof vehicleSound>[2]) => void,
   exit: () => void,
@@ -362,7 +363,12 @@ export function startJob(
       speed = speed === 1 ? 1.65 : 1
       illustrate(pedal, speed === 1 ? '加速' : '慢一点')
     })
+    let namedVehicle = start !== 0
     await tween(3, (t) => {
+      if (!namedVehicle && t >= 0.5) {
+        namedVehicle = true
+        describe(say, fleet[id].english)
+      }
       vehicle.position.x = start + 19 * t
       vehicle.position.z = startZ + (2 - startZ) * Math.min(1, t * 5)
     })
@@ -614,6 +620,7 @@ export function startJob(
       held = false
       target = -1
     }
+    let namedWater = false
     function nozzles() {
       clear()
       prompt(instruction)
@@ -645,6 +652,10 @@ export function startJob(
       tick = (dt) => {
         stream.visible = target >= 0 && water > 0
         if (!stream.visible) return
+        if (!namedWater && water <= 80) {
+          namedWater = true
+          describe(say, 'Water')
+        }
         source.getWorldPosition(start)
         targets[target].getWorldPosition(end)
         aim += dt * 2.6

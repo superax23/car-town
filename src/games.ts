@@ -1,3 +1,9 @@
+import {
+  englishEnabled,
+  listeningSet,
+  rememberWord,
+  type Speak,
+} from './english'
 import { storage, practice, seeVehicle } from './progress'
 import { illustrate } from './actionArt'
 import { guide, celebrate } from './guidance'
@@ -10,13 +16,13 @@ export function setupGames(
   preview: (id: number) => string,
   choose: (id: number, english: boolean) => void,
   exit: () => void,
-  say: (message: string, language?: string) => void,
+  say: Speak,
   tone: (pitch: number) => void,
   muted: () => boolean,
   playSound: (id: number) => void,
 ) {
   const screen = document.querySelector<HTMLElement>('#games')!
-  let english = storage.getItem('vehicleLanguage') === 'en'
+  let english = englishEnabled()
   let page = garages.findIndex((group) =>
     group.ids.some((id) => fleet[id].name === storage.getItem('vehicle')),
   )
@@ -92,7 +98,8 @@ export function setupGames(
     const answer = targets[index]
     seeVehicle(answer)
     let visualUsed = false
-    const skill = task + ':' + rule + ':' + answer
+    const naming = !match && rule === 0 && english
+    const skill = (naming ? 'english' : task) + ':' + rule + ':' + answer
     const name = fleet[answer].name
     const word = english ? fleet[answer].english : name
     const sound = !match && rule === 1
@@ -114,10 +121,15 @@ export function setupGames(
     const counter = document.createElement('strong')
     counter.textContent = index + 1 + ' / 3'
     screen.querySelector('.bar')!.append(counter)
+    let speechFailed = false
     const repeat = () =>
       sound && !muted()
         ? playSound(answer)
-        : say(prompt, !match && english && !sound ? 'en-US' : 'zh-CN')
+        : say(prompt, naming ? 'en-US' : 'zh-CN', () => {
+            if (!clue.isConnected || solved || sound || match) return
+            speechFailed = true
+            updateListening?.()
+          })
     const toggle = control(
       match ? rules[rule] + ' ↻' : (sound ? '听声音' : '听名字') + ' ↻',
       () => {
@@ -153,7 +165,11 @@ export function setupGames(
     if (!match) {
       // Muting mid-round must not leave a silent question mark.
       updateListening = () => {
-        const visual = muted() || (!sound && !window.speechSynthesis)
+        const visual =
+          muted() ||
+          speechFailed ||
+          (!sound &&
+            (!window.speechSynthesis || !window.SpeechSynthesisUtterance))
         visualUsed ||= visual
         image.hidden = !visual
         message.textContent = visual ? '看看影子，找一找' : prompt
@@ -216,6 +232,7 @@ export function setupGames(
       }
       solved = true
       practice(skill, visualUsed ? 'visual' : misses ? 'help' : 'solo')
+      if (naming && !visualUsed) rememberWord(answer, misses === 0)
       updateListening = undefined
       delete clue.dataset.demo
       celebrate(clue)
@@ -223,8 +240,9 @@ export function setupGames(
       clue.classList.add('solved')
       clue.querySelector('.sample-rule')?.remove()
       image.hidden = false
-      message.textContent = '找到了，' + name + '！'
-      say(name + '，找到了！')
+      message.textContent = naming ? word : '找到了，' + name + '！'
+      if (naming) say(word, 'en-US')
+      else say(name + '，找到了！')
       tone(710)
       timer = window.setTimeout(() => {
         index++
@@ -256,6 +274,8 @@ export function setupGames(
   }
   function startRounds() {
     targets = shuffled(fleet.map((_, i) => i))
+    if (task === 'listen' && rule === 0 && english)
+      targets = listeningSet(targets)
     if (task === 'listen' && rule === 1)
       targets = shuffled(groups.map((group) => shuffled(group)[0]))
     if (
@@ -269,6 +289,7 @@ export function setupGames(
   }
   function open(activity: Activity) {
     close()
+    english = englishEnabled()
     task = activity
     screen.dataset.task = task
     screen.hidden = false

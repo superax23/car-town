@@ -1,3 +1,4 @@
+import { describe, type Speak } from './english'
 import { saveBridge, seeVehicle } from './progress'
 import { placement } from './placement'
 import { guide, completeAction, retryAction } from './guidance'
@@ -22,7 +23,7 @@ const steps = [
 
 export function setupBridge(
   car: ReturnType<typeof createCar>,
-  say: (s: string) => void,
+  say: Speak,
   tone: (n: number, d?: number, delay?: number) => void,
   leave: () => void,
 ) {
@@ -259,6 +260,8 @@ export function setupBridge(
       refresh()
       return
     }
+    if (step === 5) describe(say, lifting() ? 'Up' : 'Boat')
+    if (step === 6) describe(say, 'Bridge')
     completeAction(action)
     landing.hide(true)
     running = true

@@ -57,6 +57,9 @@ export function saveRoad() {
 export function roadOpen() {
   return storage.getItem(prefix + 'road') === 'open'
 }
+export function hasSeenVehicle(id: number) {
+  return storage.getItem(prefix + 'vehicle:' + id) === 'seen'
+}
 export function seeVehicle(id: number) {
   const key = prefix + 'vehicle:' + id
   if (!storage.getItem(key)) storage.setItem(key, 'seen')

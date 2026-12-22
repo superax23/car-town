@@ -1,3 +1,4 @@
+import { describe, englishEnabled } from './english'
 import { storage, seeVehicle } from './progress'
 import { setupTransit } from './transit'
 import { racing } from './race'
@@ -41,13 +42,20 @@ function updateSound() {
 }
 updateSound()
 setupGuidance(say)
-function say(text: string, language = 'zh-CN') {
-  if (muted || !window.speechSynthesis || !window.SpeechSynthesisUtterance)
+function say(text: string, language = 'zh-CN', unavailable?: () => void) {
+  if (muted || document.hidden) return
+  if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) {
+    unavailable?.()
     return
+  }
   speechSynthesis.cancel()
   const voice = new SpeechSynthesisUtterance(text)
   voice.lang = language
-  voice.rate = 0.92
+  voice.rate = language === 'en-US' ? 0.82 : 0.92
+  voice.onerror = (event) => {
+    if (event.error !== 'canceled' && event.error !== 'interrupted')
+      unavailable?.()
+  }
   speechSynthesis.speak(voice)
 }
 function effect(
@@ -323,7 +331,9 @@ function usePanel(name: string) {
     return
   }
   const opened = car.togglePanel(name)
-  say(name + (opened ? '打开啦' : '关好啦'))
+  if (englishEnabled() && name === '车门')
+    say(opened ? 'Open' : 'Close', 'en-US')
+  else say(name + (opened ? '打开啦' : '关好啦'))
   tone(opened ? 660 : 440)
   target = name === '后备箱' ? -2.85 : name === '雨刷' ? -0.2 : -1.04
   for (const key of extras.querySelectorAll('button')) {
@@ -361,7 +371,8 @@ function playFeature() {
     target = view + Math.PI * 2 * Math.round((angle - view) / (2 * Math.PI))
   }
   if (selected === 4 || selected === 17) wheelSpeed = 8
-  say(fleet[selected].fact)
+  if (englishEnabled()) say(fleet[selected].english, 'en-US')
+  else say(fleet[selected].fact)
   jump = 0.38
 }
 function honk() {
@@ -373,7 +384,8 @@ function toggleLights() {
   if (lights && Math.cos(angle) < 0.3)
     target =
       car.home + 2 * Math.PI * Math.round((angle - car.home) / (2 * Math.PI))
-  say(lights ? '车灯亮啦！' : '车灯关上啦。')
+  if (englishEnabled()) say(lights ? 'Lights on' : 'Lights off', 'en-US')
+  else say(lights ? '车灯亮啦！' : '车灯关上啦。')
   menu
     .querySelector('[data-id=light]')
     ?.setAttribute('aria-pressed', String(lights))
@@ -566,12 +578,19 @@ function switchMode(next: Mode, stop?: Destination, resume?: () => void) {
     ][washSteps.indexOf(next)]
     if (next === 'roller') effect(9)
     if (next === 'dry') effect(selected, 'water')
-    say(status.textContent)
+    const word = next === 'soap' ? 'Bubbles' : next === 'rinse' ? 'Water' : ''
+    const instruction = status.textContent
+    const repeat = () => {
+      if (englishEnabled() && word) say(word, 'en-US')
+      else say(instruction)
+    }
     const replay = document.createElement('button')
     replay.className = 'wash-prompt'
     replay.textContent = status.textContent
-    replay.onclick = () => say(replay.textContent!)
+    if (englishEnabled() && word) replay.textContent += ' · ' + word
+    replay.onclick = repeat
     status.replaceChildren(replay)
+    repeat()
   }
 }
 
@@ -698,7 +717,8 @@ canvas.onpointerup = (event) => {
   if (part === 'feature') playFeature()
   if (part === 'wheel') {
     wheelSpeed = 9
-    say('车轮转起来啦！')
+    if (englishEnabled()) say('Wheel', 'en-US')
+    else say('车轮转起来啦！')
     tone(270, 0.4)
   }
 }
@@ -925,10 +945,16 @@ function driveFrame(time: number) {
   drawRoad(elapsed)
   trip.overlays(time, innerWidth / 2, innerHeight * 0.32)
   if (trip.stopped(time)) {
-    status.textContent = '红灯停一停'
+    if (status.textContent !== '红灯停一停') {
+      status.textContent = '红灯停一停'
+      describe(say, 'Stop')
+    }
     return
   }
-  if (status.textContent === '红灯停一停') status.textContent = '绿灯出发！'
+  if (status.textContent === '红灯停一停') {
+    status.textContent = '绿灯出发！'
+    describe(say, 'Go')
+  }
   const index = Math.floor(elapsed / 3)
   if (index >= route.length) return switchMode('arrived')
   if (index !== lastSegment) {

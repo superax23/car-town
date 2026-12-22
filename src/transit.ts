@@ -1,3 +1,4 @@
+import { describe, type Speak } from './english'
 import { finishTrip } from './cityResults'
 import { seeVehicle } from './progress'
 import { illustrate } from './actionArt'
@@ -7,6 +8,7 @@ import { icon } from './icons'
 import { startJob, isJob } from './cityJobs'
 import { cityWorld, blockLength, stopZ, curbZ, facePoint } from './cityWorld'
 import { setHeader } from './header'
+import { fleet } from './fleet'
 import { travel } from './condition'
 import type { createCar } from './car'
 import './transit.css'
@@ -24,7 +26,7 @@ function smooth(t: number) {
 
 export function setupTransit(
   car: ReturnType<typeof createCar>,
-  say: (message: string) => void,
+  say: Speak,
   tone: (hz: number, duration?: number, delay?: number) => void,
   effect: (id: number, action: Parameters<typeof vehicleSound>[2]) => void,
   exit: () => void,
@@ -449,7 +451,8 @@ export function setupTransit(
         return
       }
       say('关好车门')
-      button('关门', () =>
+      button('关门', () => {
+        describe(say, 'Close')
         animate(
           0.72,
           (t) => (door = 1 - t),
@@ -465,8 +468,8 @@ export function setupTransit(
             button('返回', exit)
             button('再玩一次', () => open(key))
           },
-        ),
-      )
+        )
+      })
     }
     function drivingControls() {
       controls.classList.add('moving-controls')
@@ -538,6 +541,7 @@ export function setupTransit(
       say('下一站，' + stops[station] + '。点出发')
       button('出发', () => {
         effect(id, 'start')
+        if (station === 0) describe(say, fleet[id].english)
         red = true
         turning = pos.z === stopZ
         const start = pos.x,
@@ -575,9 +579,10 @@ export function setupTransit(
                   pos.z = stopZ
                   sign.visible = school
                   say('到' + stops[station] + '了，车停稳了，打开车门吧')
-                  button('开门', () =>
-                    animate(0.75, (t) => (door = t), service),
-                  )
+                  button('开门', () => {
+                    describe(say, 'Open')
+                    animate(0.75, (t) => (door = t), service)
+                  })
                 })
               },
             }

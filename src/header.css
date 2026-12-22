@@ -137,6 +137,7 @@ main #washMeter {
   }
 }
 main #status:has(.wash-prompt) {
+  font-size: min(clamp(15px, 3vh, 28px), 6vw);
   bottom: max(5vh, env(safe-area-inset-bottom));
   padding: 0;
 }

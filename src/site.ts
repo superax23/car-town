@@ -1,3 +1,4 @@
+import { describe, type Speak } from './english'
 import { saveRoad, seeVehicle } from './progress'
 import { placement } from './placement'
 import { enableDragging } from './drag'
@@ -55,7 +56,7 @@ const roadFinish = (jobs.length + 1) * 3
 export function setupSite(
   car: ReturnType<typeof createCar>,
   preview: (id: number) => string,
-  say: (text: string) => void,
+  say: Speak,
   tone: (hz: number, duration?: number, delay?: number) => void,
   exit: () => void,
   effect: (id: number) => void,
@@ -465,9 +466,18 @@ export function setupSite(
     }
     if (progress === finish || moving) return
     idle = 0
-    if (building && job() >= 5) tone(620)
-    else
-      effect(building ? buildingSteps[job()][0] : (jobs[job()]?.id ?? driver))
+    if (building && job() >= 5) {
+      tone(620)
+      const item = world!.house.order[step()]
+      describe(say, ['Door', 'Windows', 'Flowers'][item])
+    } else {
+      const actor = building
+        ? buildingSteps[job()][0]
+        : (jobs[job()]?.id ?? driver)
+      effect(actor)
+      // Let the first instruction finish before naming a tool on its second pass.
+      if (step() === 1 && job() < 5) describe(say, fleet[actor].english)
+    }
     completeAction(action)
     landing.hide(true)
     for (const button of pieces) button.hidden = true
