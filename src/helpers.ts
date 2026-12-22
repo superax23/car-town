@@ -116,10 +116,7 @@ export function setupHelpers(
     const replay = document.createElement('button')
     replay.textContent = '再玩一次'
     replay.onclick = () => open(key)
-    const more = document.createElement('button')
-    more.textContent = '换个任务'
-    more.onclick = home
-    footer.append(replay, more)
+    footer.append(replay)
   }
   return { open, close }
 }

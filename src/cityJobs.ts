@@ -1547,7 +1547,6 @@ export function startJob(
     clear()
     say(finishTrip(key, outcome, label))
     ;[523, 659, 784, 1047].forEach((hz, i) => tone(hz, 0.2, i * 0.13))
-    button('返回', exit)
     button('再玩一次', replay)
   }
   void run()

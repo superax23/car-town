@@ -19,12 +19,53 @@ export const storage = {
   },
 }
 
-// Separate records so two open tabs building different things cannot erase each other.
-const prefix = 'car-town:v1:'
-export type House = { colors: string[]; type: number; lit: boolean }
-export function completedHouse(): House | undefined {
+export function hasTemporaryData() {
+  return temporary.size > 0
+}
+
+// Restore only known save keys. A partial write must never trigger a reload.
+export function replaceSave(keys: string[], data: Record<string, string>) {
+  const previous = new Map<string, string | null>()
+  const written: string[] = []
   try {
-    const home = JSON.parse(storage.getItem(prefix + 'house') || 'null')
+    for (const key of keys) previous.set(key, localStorage.getItem(key))
+    // Keep every old value in place until its replacement can be written.
+    for (const key of keys) {
+      if (!Object.hasOwn(data, key) || previous.get(key) === data[key]) continue
+      localStorage.setItem(key, data[key])
+      written.push(key)
+    }
+    for (const [key, value] of previous) {
+      if (value !== null && !Object.hasOwn(data, key)) {
+        localStorage.removeItem(key)
+        written.push(key)
+      }
+    }
+    for (const key of keys) temporary.delete(key)
+  } catch (error) {
+    for (const key of written.reverse()) {
+      const value = previous.get(key)
+      try {
+        if (value == null) localStorage.removeItem(key)
+        else localStorage.setItem(key, value)
+      } catch {
+        // Storage may have become unavailable during rollback. Preserve the
+        // pre-import session for export even when the browser refuses writes.
+        if (value != null && !temporary.has(key)) temporary.set(key, value)
+      }
+    }
+    throw error
+  }
+}
+
+// Separate records so two open tabs building different things cannot erase each other.
+export const prefix = 'car-town:v1:'
+export type House = { colors: string[]; type: number; lit: boolean }
+export function completedHouse(
+  raw = storage.getItem(prefix + 'house'),
+): House | undefined {
+  try {
+    const home = JSON.parse(raw || 'null')
     if (
       home &&
       [0, 1, 2].includes(home.type) &&

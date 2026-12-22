@@ -11,7 +11,6 @@ const art: Record<string, string> = {
   repeat:
     '<path d="M38 21A15 15 0 1 1 27 9" stroke="#166ab3" stroke-width="8"/><path fill="#5ac9ff" d="M23 2L38 9 23 19Z"/>',
   ok: '<circle cx="24" cy="24" r="21" fill="#25b985"/><path d="M13 24L21 32 36 15" stroke="white" stroke-width="6"/>',
-  grid: '<path fill="#ff7760" d="M5 5H20V20H5Z"/><path fill="#65dbac" d="M28 5H43V20H28Z"/><path fill="#7dcfff" d="M5 28H20V43H5Z"/><path fill="#ffce35" d="M28 28H43V43H28Z"/>',
   water:
     '<path fill="#40bcff" d="M24 3Q42 24 40 31C36 50 10 48 8 31Q6 24 24 3Z"/><path d="M16 30Q16 35 23 37" stroke="white" stroke-width="4"/>',
   phone:
@@ -72,7 +71,6 @@ const names: Record<string, string> = {
   抬拖臂: 'up',
   开货门: 'open',
   放坡道: 'down',
-  返回: 'back',
   再盖一次: 'repeat',
   左边桥柱: 'down',
   右边桥柱: 'down',
@@ -98,8 +96,6 @@ const names: Record<string, string> = {
   再修一次: 'repeat',
   重新寻宝: 'repeat',
   再挖一次: 'repeat',
-  换个任务: 'grid',
-  回工地: 'helmet',
   换赛道: 'road',
   加速: 'boost',
   慢一点: 'slow',
@@ -282,7 +278,11 @@ export function actionArt(label: string) {
     : icon(name)
 }
 export function illustrate(node: HTMLButtonElement, label: string) {
-  node.toggleAttribute('data-replay', names[label] === 'repeat')
+  // Some in-game actions also use the circular arrow. Only replays end a round.
+  node.toggleAttribute(
+    'data-replay',
+    names[label] === 'repeat' && /^(再|重新)/.test(label),
+  )
   const image = actionArt(label)
   node.classList.toggle('picture-action', !!image)
   node.textContent = label

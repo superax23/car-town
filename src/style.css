@@ -185,10 +185,6 @@ nav button[data-id='right'] {
   --face: #4fd992;
   --base: #12a372;
 }
-nav button[data-id='back'] {
-  --face: #ff9b58;
-  --base: #e76527;
-}
 nav button[aria-pressed='true'] span {
   background: #fff69b;
   box-shadow:

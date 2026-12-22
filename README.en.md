@@ -44,6 +44,14 @@ Take a road trip, try a race or pick a kart color and weave through the pine for
 
 ![Karts on the pine forest track](docs/kart.png)
 
+## Parent center and backups
+
+On the home map, hold the **汽车小镇** title at the top left for 1.5 seconds. Keyboard users can focus the title and hold Enter. Tap × or press Esc to close. The gesture reduces accidental taps. Children can still open the panel.
+
+- **使用时间 (Play time)** shows the last seven days in this browser. The timer excludes maps, the parent center, result screens, background time and inactivity beyond one minute. Break reminders default to every 15 minutes of play. Five minutes away resets the interval. Daily reminders are off by default. Both are adjustable and optional. They appear at the end of a round or on returning to the map and never block play.
+- **探索记录 (Exploration)** shows vehicles seen, completed projects and jobs, the most recent interaction for each practice item, and ideas for playing together offline. Try asking your child to recognize a similar vehicle in another color. Play time and practice records cannot measure mastery.
+- **存档备份 (Backups)** exports vehicle customizations and condition, town projects, completed tasks, practice records and preferences as JSON. Transfer the file to the new device and select it here. Check the date and vehicle before confirming. Restore replaces the current game save and reloads the page, so export the previous save first. Play time stays in the original browser. Unfinished rounds are excluded.
+
 ## How the game works
 
 Three.js renders the vehicles and 3D scenes. TypeScript handles the activities and HTML/CSS provides touch controls. Vehicle colors and condition are stored in the current browser. Clearing site data can reset them. Progress does not sync across devices.
@@ -54,6 +62,7 @@ Three.js renders the vehicles and 3D scenes. TypeScript handles the activities a
 | `src/car.ts`, `src/fleet.ts` | Vehicle models, colors and accessories |
 | `src/cityWorld.ts`, `src/cityJobs.ts` | City scenery and job sequences |
 | `src/guidance.ts`, `src/sounds.ts` | Interaction hints and vehicle sounds |
+| `src/family.ts`, `src/playTime.ts`, `src/backup.ts` | Parent center, play time and save transfer |
 | `vite.config.ts` | Single-file build |
 
 ## Run locally

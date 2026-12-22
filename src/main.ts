@@ -1,3 +1,4 @@
+import { setupFamily } from './family'
 import { describe, englishEnabled } from './english'
 import { storage, seeVehicle } from './progress'
 import { setupTransit } from './transit'
@@ -451,6 +452,7 @@ function switchMode(next: Mode, stop?: Destination, resume?: () => void) {
   status.hidden = next === 'play'
   status.textContent = ''
   menu.replaceChildren()
+  menu.toggleAttribute('data-finished', next === 'clean' || next === 'arrived')
   carX = lane = 0
   angle = target = next === 'drive' ? Math.PI : car.home
   layout()
@@ -543,7 +545,6 @@ function switchMode(next: Mode, stop?: Destination, resume?: () => void) {
         : '到' + trip.name + '啦！',
     )
     ;[523, 659, 784, 1047].forEach((pitch, i) => tone(pitch, 0.25, i * 0.1))
-    button('back', '返回', goBack)
     button('wash', '再洗一次', () => {
       if (next === 'arrived') {
         remember('回公路旅行', () => switchMode('drive'))
@@ -723,6 +724,7 @@ canvas.onpointerup = (event) => {
   }
 }
 window.onkeydown = (event) => {
+  if (document.querySelector('dialog[open]')) return
   if (event.key === 'Escape') {
     document.querySelector<HTMLButtonElement>('#home')!.click()
     return
@@ -1095,4 +1097,5 @@ function frame(now: number) {
   requestAnimationFrame(frame)
 }
 showTown()
+setupFamily(town, say)
 requestAnimationFrame(frame)

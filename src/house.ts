@@ -15,7 +15,7 @@ export function panelX(stage: number, index: number) {
   return stage === 3 ? (index - 1) * 1.62 : 0
 }
 export const finishes = ['安大门', '装窗户', '种花草']
-const paints = [
+export const paints = [
   '#ff5442',
   '#2c98ed',
   '#935bea',

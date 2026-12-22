@@ -255,10 +255,7 @@ export function setupGames(
             row.append(vehicle(id, () => choose(id, english)))
           const endings = document.createElement('div')
           endings.className = 'answers'
-          endings.append(
-            control('返回', exit, 'again'),
-            control('再玩一次', () => open(task), 'again'),
-          )
+          endings.append(control('再玩一次', () => open(task), 'again'))
           screen.append(row, endings)
           say('真棒！三辆车都找到了。')
         }

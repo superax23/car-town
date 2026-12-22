@@ -465,7 +465,6 @@ export function setupTransit(
             const task = taxi ? 'taxi' : school ? 'school' : 'bus'
             const variant = taxi ? fares.indexOf(destination) : Number(blueBus)
             say(finishTrip(task, variant, route))
-            button('返回', exit)
             button('再玩一次', () => open(key))
           },
         )

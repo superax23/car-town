@@ -33,7 +33,7 @@ const park =
 <path d="M8 20H40M24 4V36" stroke="#ed7047"/>
 <g fill="#ffbe33"><circle cx="24" cy="5" r="4"/><circle cx="40" cy="20" r="5"/><circle cx="8" cy="20" r="5"/><circle cx="24" cy="36" r="5"/></g>`)
 const result = (message: string, art: string) => ({ message, art })
-const outcomes = {
+export const outcomes = {
   bus: [
     result('绿巴士到游乐园啦！', actionArt('绿巴士')),
     result('蓝巴士到游乐园啦！', actionArt('蓝巴士')),

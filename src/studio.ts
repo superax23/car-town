@@ -125,7 +125,12 @@ export function setupStudio(
     next()
   }
   function finishAssembly() {
-    choice(tools, '去喷漆', picture('喷枪') + '去喷漆', paintCar)
+    choice(
+      tools,
+      '去喷漆',
+      picture('喷枪') + '去喷漆',
+      paintCar,
+    ).dataset.finished = ''
   }
   function customize(id: number) {
     tools.replaceChildren()

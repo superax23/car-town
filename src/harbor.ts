@@ -387,7 +387,6 @@ export function startHarbor(
                   () => {
                     transition('done')
                     instruction('货船出海啦！')
-                    button('回工地', exit)
                     button('再玩一次', replay)
                   },
                 )
