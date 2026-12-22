@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="none">
+ <defs>
+  <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#62cefa"/><stop offset=".65" stop-color="#d6f8f2"/><stop offset="1" stop-color="#fff7d4"/></linearGradient>
+  <linearGradient id="grass" x2="0" y2="1"><stop stop-color="#b4ed6e"/><stop offset="1" stop-color="#68ce79"/></linearGradient>
+  <linearGradient id="ground" x2="0" y2="1"><stop stop-color="#ffecbf"/><stop offset="1" stop-color="#ffd292"/></linearGradient>
+  <linearGradient id="water" x2="0" y2="1"><stop stop-color="#45cbe6"/><stop offset="1" stop-color="#93efdc"/></linearGradient>
+  <radialGradient id="leaf" cx=".3" cy=".17" r=".84"><stop stop-color="#c2ee5a"/><stop offset=".56" stop-color="#8adc51"/><stop offset="1" stop-color="#33af72"/></radialGradient>
+  <radialGradient id="rock" cx=".28" cy=".14" r=".84"><stop stop-color="#aff0c1"/><stop offset="1" stop-color="#62cdb5"/></radialGradient>
+  <g id="cloud">
+   <path fill="#fff" d="M19 70C-15 70 0 23 33 33 35-8 101-15 109 31 133 5 167 29 162 48 200 42 202 70 176 70Z"/>
+  </g>
+  <g id="tree">
+   <ellipse cy="2" rx="59" ry="10" fill="#4d9c5b" opacity=".28"/>
+   <path d="M0 0V-116" stroke="#ac6849" stroke-width="20" stroke-linecap="round"/>
+   <rect x="-58" y="-218" width="116" height="173" rx="58" fill="url(#leaf)"/>
+   <path d="M-39-144q-1-39 26-51" fill="none" stroke="#edff97" stroke-width="10" stroke-linecap="round" opacity=".66"/>
+  </g>
+  <g id="bush" fill="url(#leaf)"><circle r="39"/><circle cx="42" cy="-16" r="57"/><circle cx="101" cy="4" r="36"/></g>
+  <g id="fence" fill="#ffffeb">
+   <rect y="-54" width="320" height="15" rx="5"/><rect y="-24" width="320" height="12" rx="5"/>
+   <path id="post" d="M0 0V-65Q10-87 20-65V0Z"/>
+   <use href="#post" x="55"/><use href="#post" x="110"/><use href="#post" x="165"/><use href="#post" x="220"/><use href="#post" x="275"/>
+  </g>
+  <g id="flower">
+   <path d="M0 0V25" stroke="#43ac58" stroke-width="5"/>
+   <g fill="#fffef0"><circle cy="-9" r="8"/><circle cx="9" r="8"/><circle cx="-9" r="8"/><circle cy="9" r="8"/></g><circle r="7" fill="#ffaa28"/>
+  </g>
+  <g id="house">
+   <rect x="-65" y="-86" width="130" height="86" rx="8" fill="#fff1c5"/>
+   <path fill="#ff7957" d="M-80-75L-39-126H39L80-75Z"/>
+   <path d="M-74-75H74" stroke="#db584a" stroke-width="11" stroke-linecap="round"/>
+   <rect x="-46" y="-51" width="35" height="32" rx="7" fill="#65cddd"/><rect x="10" y="-55" width="34" height="55" rx="6" fill="#ba7654"/>
+  </g>
+ </defs>
+ <path fill="url(#sky)" d="M0 0H1600V525H0Z"/>
+ <g opacity=".94"><use href="#cloud" transform="translate(210 119) scale(1.13)"/><use href="#cloud" transform="translate(1010 66) scale(.86)"/><use href="#cloud" transform="translate(1407 158) scale(1.42)"/><use href="#cloud" transform="translate(528 66) scale(.55)"/></g>
+ <g fill="none" stroke="white" stroke-linecap="round" stroke-width="6">
+  <path d="M450 177q13 0 20 11 6-12 20-11M500 151q10 0 14 8 5-8 14-8M919 141q10 0 14 8 5-8 14-8"/>
+ </g>
+ <path fill="#a3e8e5" d="M0 276Q192 163 369 315T706 300Q811 216 906 308T1186 288Q1387 131 1600 299V420H0Z"/>
+ <g fill="url(#rock)">
+  <ellipse cx="150" cy="360" rx="320" ry="119"/><ellipse cx="448" cy="379" rx="150" ry="71"/><ellipse cx="1440" cy="347" rx="369" ry="127"/>
+ </g>
+ <path fill="url(#water)" d="M0 365H1600V520H0Z"/>
+ <path stroke="#d0fff6" stroke-width="6" stroke-linecap="round" d="M438 394h89m-8 18h38m319-18h70m194 14h100m-709 37h45m491-9h75m-332 2h123"/>
+ <g transform="translate(1098 355)"><path fill="#fff" d="M0 0V-93L-60 0Z"/><path fill="#ff9962" d="M8 0V-62L45 0Z"/><path fill="#d58352" d="M-63 6H52L35 23H-45Z"/></g>
+ <path d="M0 309Q236 300 457 408Q526 432 306 444H0ZM1600 323Q1347 296 1163 409L1600 448Z" fill="#92db76"/>
+ <use href="#house" transform="translate(354 376) scale(.72)"/>
+ <use href="#house" transform="translate(435 398) scale(.42)"/>
+ <g transform="translate(214 369)">
+   <path d="M-54 0L-31-175H31L54 0Z" fill="#fffcdf"/>
+   <path d="M-46-60H46L40-102H-40Z" fill="#ff704c"/>
+   <rect x="-39" width="78" y="-211" height="54" rx="11" fill="#276e94"/>
+   <rect x="-27" width="54" y="-202" height="35" rx="5" fill="#ffea92"/>
+   <path stroke="#246782" stroke-width="9" d="M0-203V-163M-52-156H52"/>
+   <path d="M-51-209Q0-284 51-209Z" fill="#ff6448"/>
+   <circle cy="-242" r="8" fill="#ffcc32"/>
+   <rect x="-15" y="-43" width="30" height="43" rx="12" fill="#4986a4"/>
+   <circle cy="-126" r="12" fill="#4986a4"/>
+ </g>
+ <path d="M0 401Q226 388 493 460Q820 491 1116 448Q1379 374 1600 407V900H0Z" fill="url(#grass)"/>
+ <use href="#tree" transform="translate(141 414) scale(.71)"/>
+ <use href="#tree" transform="translate(38 464) scale(1.29)"/>
+ <use href="#tree" transform="translate(307 429) scale(.58)"/>
+ <use href="#fence" transform="translate(141 472) rotate(4)"/>
+ <use href="#fence" transform="translate(1150 493) rotate(-5)"/>
+ <use href="#tree" transform="translate(1236 426) scale(.77)"/>
+ <use href="#tree" transform="translate(1567 439) scale(1.24)"/>
+ <g transform="translate(1386 436)">
+  <rect x="-95" y="-130" width="190" height="130" rx="14" fill="#fff6cd"/>
+  <path fill="#ff8854" d="M-113-115L-73-185H73L113-115Z"/>
+  <path stroke="#e45c3b" stroke-width="16" stroke-linecap="round" d="M-108-115H108"/>
+  <rect x="-63" y="-82" width="126" height="82" rx="8" fill="#359aba"/>
+  <path stroke="#88e1eb" stroke-width="10" d="M-56-65H56M-56-46H56M-56-27H56"/>
+  <circle cy="-143" r="36" fill="#fff8e6"/><circle cy="-143" r="26" fill="#39b4d5"/>
+  <path fill="#fff" d="M0-163L6-150L20-149L9-139L12-125L0-132L-12-125L-9-139L-20-149L-6-150Z"/>
+ </g>
+ <use href="#bush" x="12" y="486"/><use href="#bush" x="1468" y="484"/>
+ <path fill="url(#ground)" d="M0 578Q810 400 1600 578V900H0Z"/>
+ <path d="M0 578Q810 400 1600 578" stroke="#fff2ce" stroke-width="12" fill="none"/>
+ <g fill="#ecb974" opacity=".52"><ellipse cx="134" cy="648" rx="18" ry="6"/><ellipse cx="192" cy="660" rx="9" ry="4"/><ellipse cx="1413" cy="701" rx="23" ry="7"/><ellipse cx="1450" cy="681" rx="14" ry="4"/><ellipse cx="300" cy="778" rx="16" ry="6"/></g>
+ <path fill="url(#grass)" d="M0 728Q181 791 375 900H0ZM1600 742Q1428 779 1232 900H1600Z"/>
+ <use href="#flower" x="172" y="520"/><use href="#flower" x="232" y="502"/><use href="#flower" x="1331" y="503"/><use href="#flower" x="1450" y="521"/>
+ <use href="#bush" transform="translate(-40 880) scale(1.7)"/><use href="#bush" transform="translate(1462 895) scale(2)"/>
+ <use href="#flower" transform="translate(150 839) scale(1.5)"/><use href="#flower" x="211" y="865"/><use href="#flower" transform="translate(1411 854) scale(1.4)"/>
+</svg>

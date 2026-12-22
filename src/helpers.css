@@ -1,0 +1,372 @@
+#helpers {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  background: linear-gradient(#63d2ff, #c6f4ff 48%, #9ad66d 48%);
+}
+#helpers:before {
+  z-index: -2;
+  content: '';
+  position: absolute;
+  inset: 12% 0 0;
+  background:
+    radial-gradient(
+      ellipse 10vw min(4vh, 3vw) at 17% 15%,
+      white 98%,
+      transparent
+    ),
+    radial-gradient(
+      ellipse 5vw min(7vh, 5vw) at 18% 13%,
+      white 98%,
+      transparent
+    ),
+    radial-gradient(
+      ellipse 12vw min(4vh, 3vw) at 85% 8%,
+      white 98%,
+      transparent
+    ),
+    radial-gradient(
+      ellipse 7vw min(7vh, 6vw) at 82% 6%,
+      white 98%,
+      transparent
+    ),
+    radial-gradient(ellipse 45% 25% at 8% 53%, #6ecdb0 99%, transparent),
+    radial-gradient(ellipse 40% 23% at 83% 49%, #74d2aa 99%, transparent);
+}
+.street {
+  position: absolute;
+  top: var(--below-head);
+  bottom: 17vh;
+  left: 0;
+  right: 0;
+  max-width: 158vh;
+  margin: auto;
+  container-type: size;
+  isolation: isolate;
+}
+#helpers:has(.street):after {
+  content: '';
+  position: absolute;
+  inset: var(--below-head) 0 17vh;
+  background: linear-gradient(
+    transparent 50%,
+    #fff7c4 50% 55%,
+    #d69e68 55% 57%,
+    #708ba4 57% 95%,
+    #fff7c4 95% 98%,
+    #e7af79 98%
+  );
+  z-index: -1;
+}
+.street:before {
+  content: '';
+  position: absolute;
+  inset: 76% 0 auto;
+  height: 2%;
+  background: repeating-linear-gradient(
+    90deg,
+    #fff9d8 0 9%,
+    transparent 9% 15%
+  );
+}
+.street .piece {
+  position: absolute;
+  translate: -50% -50%;
+  width: max(46px, min(16cqw, 22cqh));
+  aspect-ratio: 1;
+  font-size: min(11cqw, 17cqh);
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  transition:
+    left 0.62s ease-in-out,
+    top 0.62s ease-in-out,
+    rotate 0.55s,
+    scale 0.35s;
+  filter: drop-shadow(0 5px 2px #17334540);
+  pointer-events: none;
+  opacity: 1;
+}
+.piece.ready {
+  pointer-events: auto;
+  cursor: pointer;
+}
+.piece.ready:after {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border-radius: 32%;
+  border: 3px solid #fff9ac;
+  box-shadow:
+    0 0 0 4px #ffba19,
+    0 0 16px 6px #fff8a7;
+  animation: job-pulse 1.15s ease-in-out infinite alternate;
+}
+@keyframes job-pulse {
+  to {
+    scale: 1.09;
+    opacity: 0.6;
+  }
+}
+.street .helper-car {
+  width: min(43cqw, 70cqh);
+  aspect-ratio: 1.24;
+  z-index: 1;
+}
+.helper-car img {
+  width: 100%;
+  transform: scaleX(-1);
+}
+.street .building {
+  width: min(38cqw, 63cqh);
+  height: 43cqh;
+  background: #ffda84;
+  border: 4px solid #fff6ce;
+  border-radius: 12% 12% 6% 6%;
+  box-shadow:
+    inset -2cqw -1cqw #db8a4a42,
+    0 6px #bb784d;
+  grid-template-columns: 1fr 1fr;
+  z-index: -1;
+}
+.building:before {
+  content: '';
+  position: absolute;
+  inset: -13% -7% 82%;
+  background: repeating-linear-gradient(90deg, #eb5643 0 10%, #ff7556 10% 20%);
+  border-radius: 28px 28px 10px 10px;
+  box-shadow: 0 5px #ae483e;
+}
+.building i {
+  grid-column: span 2;
+  font-style: normal;
+  color: #e04445;
+  translate: 0 28%;
+  font-size: min(8cqw, 10cqh);
+}
+.building b {
+  width: 70%;
+  height: 80%;
+  background: #65cdf0;
+  border: 4px solid ivory;
+  border-radius: 16%;
+  box-shadow: inset 0 6px #499ace;
+}
+.street .call {
+  background: #ff5b44;
+  color: white;
+  border-radius: 35%;
+}
+.street .ladder {
+  /* From the truck at (36%,56%) to the nozzle at (55%,31%). */
+  width: hypot(19cqw, 25cqh);
+  height: 5cqh;
+  background: repeating-linear-gradient(
+    90deg,
+    #edeff1 0 4%,
+    transparent 4% 11%
+  );
+  border-block: 1.2cqh solid #f4b125;
+  translate: 0 -50%;
+  transform-origin: left;
+  transform: rotate(atan2(-25cqh, 19cqw));
+  animation: extend 0.6s ease-out;
+}
+@keyframes extend {
+  from {
+    transform: rotate(0) scaleX(0.1);
+  }
+}
+.street .water-drop {
+  width: min(3cqw, 4cqh);
+  background: #5ddcff;
+  border: 2px solid white;
+  border-radius: 50%;
+  z-index: 4;
+}
+.street .aboard {
+  z-index: 2;
+  translate: -50% calc(-50% - min(5cqw, 8cqh));
+  font-size: min(7cqw, 10cqh);
+  width: max(44px, 10cqw);
+}
+.street .bin {
+  background: #28b378;
+  border-radius: 10% 10% 25% 25%;
+  box-shadow: inset -1cqw -1cqw #0002;
+  font-size: min(8cqw, 12cqh);
+}
+.street .bin:before {
+  content: '';
+  position: absolute;
+  inset: -7% -6% 90%;
+  background: inherit;
+  border-radius: 2vw;
+}
+.street .blue {
+  background: #3688ed;
+}
+.street .full-bin:before {
+  background: #ffda57;
+}
+.street .picked {
+  scale: 1.25;
+}
+.street .mud {
+  background: #975937;
+  border-radius: 65% 35% 60% 40%;
+  box-shadow:
+    inset 1cqw 1cqw #bd8450,
+    1cqw -1cqw 0 -1cqw #75412b;
+}
+.street .crossing {
+  width: 26%;
+  height: 39%;
+  background: repeating-linear-gradient(white 0 12%, transparent 12% 20%);
+  rotate: -8deg;
+}
+.street .signal {
+  width: max(46px, min(12cqw, 18cqh));
+  aspect-ratio: 0.6;
+  background: #264564;
+  border-radius: 26%;
+  padding: 0.3em;
+  gap: 4%;
+  font-size: 4cqh;
+}
+.signal i {
+  background: #132d48;
+  border-radius: 50%;
+  height: 95%;
+  aspect-ratio: 1;
+}
+.signal:not(.stop) i:last-child {
+  background: #61fa98;
+  box-shadow: 0 0 12px #50fa63;
+}
+.signal.stop i:first-child {
+  background: #ff5137;
+  box-shadow: 0 0 12px #ff5522;
+}
+.job-footer {
+  position: absolute;
+  inset: auto 0 0;
+  height: 17vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  align-content: center;
+  gap: 1.5vh 2vw;
+  background: #ffe1a0;
+  font-size: clamp(14px, min(4vw, 3.7vh), 32px);
+}
+.job-footer button {
+  border-radius: 999px;
+  padding: 0.48em 0.9em;
+  box-shadow: 0 4px #b67a49;
+  background: #ffca40;
+  border: 3px solid white;
+}
+.job-footer .job-tip {
+  background: white;
+  min-height: 42px;
+}
+.job-footer button:last-child:not(.job-tip) {
+  background: #98ecaf;
+}
+@media (max-aspect-ratio: 1/1) {
+  .job-footer:has(button + button) .job-tip {
+    flex-basis: 85%;
+    padding: 0.16em;
+  }
+}
+.street .parcel,
+.street .container-box {
+  background: #ffcb74;
+  border: 4px solid #fff4d9;
+  border-radius: 18%;
+  font-size: min(9cqw, 13cqh);
+  box-shadow: 0 6px #cb8447;
+  z-index: 2;
+}
+.street.port:before {
+  inset: 46% 0 0 56%;
+  height: auto;
+  background: repeating-linear-gradient(#5acbfa 0 10%, #81e1ff 10% 12%);
+}
+.street .ship {
+  font-size: min(28cqw, 37cqh);
+  width: 34cqw;
+}
+.street .container-box {
+  height: 14cqh;
+  background-image: repeating-linear-gradient(
+    90deg,
+    transparent 0 18%,
+    #0002 18% 23%
+  );
+  box-shadow: 0 5px #24456877;
+}
+.street .hook:before {
+  content: '';
+  position: absolute;
+  bottom: 80%;
+  width: 4px;
+  height: 12cqh;
+  background: #344760;
+}
+.street .tow-car {
+  width: 29cqw;
+}
+.tow-car img {
+  width: 100%;
+}
+.passenger {
+  width: 1.1em;
+  height: 1.1em;
+  filter: drop-shadow(0 0.04em #fff6);
+}
+.skyline {
+  z-index: -2;
+  position: absolute;
+  width: 100%;
+  height: min(33cqh, 23cqw);
+  bottom: 50%;
+  pointer-events: none;
+}
+.street[data-job='tow'] .helper-car img {
+  transform: none;
+}
+.street[data-job='tow'] .attached {
+  width: 14cqw;
+  height: 2.1cqh;
+  background: repeating-linear-gradient(110deg, #ffd751 0 10%, #33455a 10% 20%);
+  border: 2px solid #44536a;
+  border-radius: 2em;
+}
+.attached .job-art {
+  display: none;
+}
+.job-art {
+  width: 100%;
+  height: auto;
+}
+.street .helper-car:before,
+.street .tow-car:before {
+  content: '';
+  position: absolute;
+  inset: 81% 8% 6%;
+  background: #1a314a4f;
+  border-radius: 50%;
+  filter: blur(3px);
+  z-index: -1;
+}
+
+.street[data-job='parcel'] .parcel.ready:before {
+  content: '';
+  position: absolute;
+  inset: -37% -12% 93%;
+  background: #ec684d;
+  clip-path: polygon(0 100%, 50% 0, 100% 100%);
+}

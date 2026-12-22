@@ -1,0 +1,54 @@
+.dock-field {
+  position: absolute;
+  inset: 0;
+  touch-action: none;
+  cursor: grab;
+}
+.dock-field:active {
+  cursor: grabbing;
+}
+#transit .dock-cue {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  padding: 0;
+  width: 44px;
+  height: 44px;
+  font-size: 26px;
+  pointer-events: none;
+}
+#transit .dock-actions button {
+  font-size: clamp(16px, 4vw, 24px);
+  padding: 0.55em 0.65em;
+}
+@media (max-width: 350px) {
+  #transit .dock-actions button {
+    font-size: 14px;
+    padding: 0.55em 0.45em;
+  }
+}
+#transit .dock-cue {
+  background: #ffce48;
+  color: #19375f;
+  border: 3px solid white;
+  text-align: center;
+  line-height: 38px;
+  border-radius: 50%;
+  box-shadow: 0 3px 0 #ab6933;
+  font-weight: 900;
+}
+.dock-cue.delayed {
+  animation: dock-hint 0.35s 3s backwards;
+}
+@keyframes dock-hint {
+  from {
+    opacity: 0;
+  }
+}
+@media (max-aspect-ratio: 2/3) {
+  #transit .dock-actions {
+    bottom: 17%;
+  }
+  #transit:has(.dock-field) .route-strip {
+    top: 21%;
+  }
+}

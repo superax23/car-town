@@ -1,0 +1,148 @@
+:root {
+  --head-size: clamp(32px, 5.6vh, 50px);
+  --head-y: max(2.3vh, env(safe-area-inset-top));
+  --below-head: calc(var(--head-y) + var(--head-size) + 2vh);
+}
+#scene-header {
+  position: absolute;
+  inset: var(--head-y) 3vw auto;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: max(1.2vw, calc(46px - var(--head-size)));
+  z-index: 10;
+  height: var(--head-size);
+}
+#scene-header .round {
+  position: relative;
+  width: var(--head-size);
+  border-width: 2px;
+  box-shadow: 0 3px #3e9fcf, 0 4px 7px #0872ad36;
+}
+/* Keep at least 44px of touch area even in short landscape layouts. */
+#scene-header .round::after {
+  content: '';
+  position: absolute;
+  inset: 50% auto auto 50%;
+  translate: -50% -50%;
+  width: max(44px, var(--head-size));
+  aspect-ratio: 1;
+}
+#scene-header #home {
+  margin-right: auto;
+}
+#scene-header h1 {
+  margin: 0;
+  position: absolute;
+  left: 50%;
+  translate: -50% 0;
+  display: flex;
+  visibility: visible;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  font-size: clamp(18px, min(5vw, 4.6vh), 40px);
+  line-height: 1.15;
+  letter-spacing: 0.02em;
+  color: #164565;
+  paint-order: stroke fill;
+  -webkit-text-stroke: 0.21em white;
+  filter: drop-shadow(0 3px #27749e59);
+}
+#scene-header:has(#home:not([hidden])) #logo {
+  display: none;
+}
+#scene-header:has(#home[hidden]) h1 {
+  left: 0;
+  translate: none;
+}
+#site .crew,
+#site .house-tools,
+#site .mine-shelf,
+#bridge .bridge-stars {
+  margin-top: var(--below-head);
+}
+#site .site-name {
+  position: absolute;
+  left: 3vw;
+  top: var(--below-head);
+  margin: 0;
+  z-index: 2;
+  flex-direction: row-reverse;
+  font-size: min(3vh, 2.6vw);
+}
+#site .site-title {
+  max-width: 14vw;
+  text-align: center;
+}
+#site .site-title:empty {
+  display: none;
+}
+#site .work-area {
+  top: calc(var(--below-head) + 11vh);
+}
+main #status {
+  top: auto;
+  bottom: 23%;
+  font-size: clamp(15px, 3vh, 28px);
+  padding: 0.28em 0.8em;
+}
+main #washMeter {
+  top: var(--below-head);
+}
+#games .bar {
+  inset: var(--below-head) 3vw auto;
+  pointer-events: none;
+}
+#games .bar button {
+  pointer-events: auto;
+}
+#games .bar h2 {
+  top: 1vh;
+}
+#games .bar strong {
+  font-size: clamp(14px, 2.6vh, 22px);
+}
+#games .bar .again {
+  padding: 0.27em 0.5em;
+  font-size: clamp(13px, 2.5vh, 21px);
+}
+@media (orientation: landscape) {
+  main #extras {
+    top: var(--below-head);
+  }
+  #games[data-task='garage'] {
+    padding-top: var(--below-head);
+  }
+}
+@media (max-aspect-ratio: 1/1) {
+  #scene-header:has(#home:not([hidden])) h1 {
+    left: 44%;
+    font-size: min(5.4vw, 4vh);
+  }
+  #site .site-name {
+    top: calc(var(--below-head) + 13vw);
+    left: 50%;
+    translate: -50% 0;
+    font-size: 4.6vw;
+  }
+  #site .site-title {
+    max-width: 70vw;
+  }
+  #games[data-task='garage'] {
+    padding-top: calc(var(--below-head) + 6vh);
+  }
+  main #status {
+    bottom: calc(10% + 18vw + 30px);
+  }
+}
+main #status:has(.wash-prompt) {
+  bottom: max(5vh, env(safe-area-inset-bottom));
+  padding: 0;
+}
+.wash-prompt {
+  min-height: 44px;
+  padding: 0.28em 0.8em;
+  font: inherit;
+  pointer-events: auto;
+}

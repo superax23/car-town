@@ -1,0 +1,78 @@
+#site:has(#yard:not([hidden])) > :not(#yard) {
+  display: none;
+}
+.enter-yard,
+.yard-actions button {
+  border: 3px solid white;
+  border-radius: 99px;
+  padding: 0.45em 0.7em;
+  background: #ffda66;
+  box-shadow: 0 4px #cb8738;
+  font-weight: bold;
+  font-size: clamp(16px, 2.8vh, 28px);
+}
+.enter-yard {
+  position: absolute;
+  z-index: 1;
+  left: 3vw;
+  bottom: 27vh;
+}
+#yard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+}
+.yard-voice {
+  width: clamp(38px, 5.7vh, 62px);
+}
+.plots {
+  position: absolute;
+  display: flex;
+  top: 39%;
+  height: 43%;
+}
+.plots button {
+  flex: 1;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  font-size: clamp(30px, 5vh, 56px);
+  color: white;
+  text-shadow: 0 2px 4px #ac562e;
+  font-weight: bold;
+}
+.yard-actions {
+  position: absolute;
+  bottom: 3%;
+  display: flex;
+  gap: 3vw;
+}
+.yard-actions button:not(.soil-load) {
+  background: white;
+}
+.undo-yard:disabled {
+  opacity: 0.55;
+}
+@media (max-aspect-ratio: 1/1) {
+  .enter-yard {
+    bottom: 34vh;
+    font-size: 3.6vw;
+  }
+  .plots {
+    height: 38%;
+  }
+  .yard-actions {
+    bottom: 8%;
+  }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .enter-yard {
+    bottom: 35vh;
+    font-size: 3.5vh;
+  }
+  .yard-actions button {
+    font-size: 3.5vh;
+    padding: 0.25em 0.7em;
+  }
+}

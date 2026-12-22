@@ -1,0 +1,104 @@
+.puzzle {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  background: linear-gradient(#85daff, #ffebc7);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6vh;
+  padding-top: var(--below-head);
+}
+.puzzle-board {
+  position: relative;
+  width: min(90vw, 82vh);
+  aspect-ratio: 30/17;
+}
+.puzzle-board svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  color: #996a48;
+  opacity: 0.34;
+}
+.puzzle-board .wanted {
+  color: #ffbb43;
+  opacity: 1;
+  filter: drop-shadow(0 0 6px #fff);
+}
+.puzzle-board .placed {
+  color: ivory;
+  opacity: 1;
+}
+.puzzle-tools {
+  display: flex;
+  gap: 2vw;
+  color: #ffe5ae;
+}
+.puzzle-tools button,
+.side-quest {
+  padding: 0.45em;
+  border-radius: 1em;
+  background: #fff6e2;
+  color: #1a4367;
+  border: 3px solid white;
+  box-shadow: 0 5px #c3884c;
+}
+.puzzle-tools svg {
+  width: min(16vw, 16vh);
+  height: min(14vw, 12vh);
+  color: #fbd188;
+  display: block;
+}
+.puzzle-tools button:disabled:not(.roller) {
+  opacity: 0.35;
+}
+.puzzle-tools .roller svg {
+  width: 26vmin;
+  height: 17vmin;
+}
+.puzzle-tools .roller:disabled {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  filter: drop-shadow(0 3px 2px #142a4066);
+}
+.puzzle-tools button.active {
+  background: #ffcb57;
+}
+.side-quest {
+  position: absolute;
+  top: var(--below-head);
+  right: 2vw;
+  z-index: 3;
+  font-size: min(3vh, 4vw);
+}
+#mine:not([data-phase='dig']) .side-quest {
+  display: none;
+}
+.potholes {
+  background: linear-gradient(#5c7188 48%, white 48% 52%, #5c7188 52%);
+  border-block: 6px solid white;
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+}
+.potholes button {
+  background: #443538;
+  border-radius: 50% 35% 45% 28%;
+  width: 23%;
+  height: 32%;
+  border: 5px solid #ba8051;
+}
+.potholes button:disabled {
+  background: radial-gradient(circle, #ada79f 44%, #8a7969 46%) 0 0/17px 17px;
+}
+@media (max-aspect-ratio: 1/1) {
+  .side-quest {
+    top: calc(var(--below-head) + 14vw);
+  }
+}
+#site[inert] {
+  visibility: hidden;
+}

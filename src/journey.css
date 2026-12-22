@@ -1,0 +1,31 @@
+#route-options {
+  position: absolute;
+  inset: var(--below-head) 3vw auto;
+  display: flex;
+  gap: 0.55em;
+  justify-content: center;
+  font-size: clamp(14px, min(4vw, 3vh), 28px);
+}
+#route-options button {
+  min-width: 42px;
+  min-height: 40px;
+  padding: 0.25em 0.6em;
+  border-radius: 2em;
+  background: #fffbed;
+  border: 3px solid white;
+  box-shadow: 0 4px #28659066;
+}
+#route-options .weather {
+  margin-left: 2vw;
+  background: #ffdb72;
+}
+@media (max-height: 440px) {
+  #route-options {
+    justify-content: start;
+    font-size: 13px;
+  }
+  #route-options button {
+    min-height: 32px;
+    min-width: 32px;
+  }
+}

@@ -1,0 +1,112 @@
+.city-markers,
+.spray-area {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.spray-area {
+  pointer-events: auto;
+  touch-action: none;
+}
+#transit .job-pin {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  pointer-events: auto;
+  white-space: nowrap;
+  min-height: 44px;
+  touch-action: none;
+  padding: 0.4em 0.68em;
+  font-size: clamp(14px, 3.8vw, 21px);
+  background: #fff8ce;
+}
+#transit .drop-goal {
+  background: #62efbf;
+  border-style: dashed;
+  font-size: 25px;
+}
+.water-level {
+  position: absolute;
+  top: calc(var(--below-head) + 48px);
+  width: min(36vw, 200px);
+  left: 50%;
+  transform: translateX(-50%);
+  height: 18px;
+  accent-color: #0aa5ed;
+  pointer-events: none;
+}
+#transit .job-actions button {
+  padding: 0.5em 0.83em;
+}
+@media (max-width: 370px) {
+  #transit .job-actions button {
+    font-size: 17px;
+    padding: 0.55em 0.68em;
+  }
+}
+#transit .route-strip:empty {
+  display: none;
+}
+#transit .drag-handle {
+  z-index: 1;
+}
+@media (orientation: landscape) {
+  #transit .water-level {
+    left: 4vw;
+    transform: none;
+    top: calc(var(--below-head) + 8px);
+    width: 19vw;
+  }
+  #transit:has(.spray-area) .route-strip {
+    font-size: clamp(14px, 4vh, 19px);
+    padding: 3px 10px;
+  }
+}
+#transit .animal-hit {
+  width: clamp(52px, 17vmin, 90px);
+  height: clamp(62px, 20vmin, 100px);
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.wanted-animal {
+  display: flex;
+  align-items: center;
+}
+.wanted-animal .passenger {
+  width: clamp(33px, 6vh, 52px);
+  height: auto;
+}
+#transit .in-range {
+  background: #ffda43;
+  border-style: solid;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #transit .drop-goal {
+    animation: goal-hint 0.85s 3s ease-in-out infinite alternate;
+  }
+  @keyframes goal-hint {
+    to {
+      box-shadow: 0 0 0 9px #ffffff83;
+    }
+  }
+}
+#transit .job-actions .machine-progress {
+  background: linear-gradient(
+    to right,
+    #93e9a8 var(--travel, 0%),
+    #ffcf52 var(--travel, 0%)
+  );
+}
+#transit .job-pin.ready {
+  background: #81e9aa;
+  box-shadow: 0 0 0 5px #fff9;
+}
+#transit .bin-hit {
+  width: clamp(44px, 14vmin, 150px);
+  height: clamp(48px, 17vmin, 180px);
+  padding: 0;
+  background: transparent;
+  border: 2px dashed white;
+  border-radius: 22%;
+  box-shadow: 0 0 0 2px #137d68;
+}

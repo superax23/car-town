@@ -1,0 +1,297 @@
+import { illustrate } from './actionArt'
+import { guide, celebrate } from './guidance'
+import { enableDragging } from './drag'
+import { setHeader } from './header'
+import { fleet, garages, palette, paintIndex } from './fleet'
+
+export type Activity = 'garage' | 'match' | 'listen'
+export function setupGames(
+  preview: (id: number) => string,
+  choose: (id: number, english: boolean) => void,
+  exit: () => void,
+  say: (message: string, language?: string) => void,
+  tone: (pitch: number) => void,
+  muted: () => boolean,
+  playSound: (id: number) => void,
+) {
+  const screen = document.querySelector<HTMLElement>('#games')!
+  let english = localStorage.getItem('vehicleLanguage') === 'en'
+  let page = garages.findIndex((group) =>
+    group.ids.some((id) => fleet[id].name === localStorage.getItem('vehicle')),
+  )
+  if (page < 0) page = 0
+  let timer = 0
+  let task: Activity = 'garage'
+  let targets: number[] = []
+  let rule = 0
+  const rules = ['看轮廓', '看颜色', '比大小', '看用途']
+  const groups = [
+    [1, 2, 8],
+    [15],
+    [6, 14],
+    [9, 12, 4, 10],
+    [7, 11, 13, 16, 18],
+    [19, 20],
+  ]
+  const big = [1, 3, 6, 7, 9, 11, 14, 15, 16, 18, 19, 20]
+  const small = [0, 5, 8, 17]
+  let index = 0
+  function close() {
+    clearTimeout(timer)
+    screen.hidden = true
+    screen.replaceChildren()
+  }
+  function control(label: string, action: () => void, className = '') {
+    const button = document.createElement('button')
+    button.className = className
+    button.textContent = label
+    if (label === '再玩一次') illustrate(button, label)
+    button.onclick = action
+    return button
+  }
+  function vehicle(id: number, action: () => void) {
+    const item = control('', action, 'vehicle')
+    item.setAttribute('aria-label', fleet[id].name)
+    const thumb = new Image()
+    thumb.src = preview(id)
+    thumb.alt = ''
+    thumb.draggable = false
+    item.append(thumb)
+    if (task === 'garage') {
+      const label = document.createElement('strong')
+      label.textContent = english ? fleet[id].english : fleet[id].name
+      item.append(label)
+    }
+    return item
+  }
+  function header(title: string) {
+    screen.innerHTML = '<div class="bar"></div>'
+    const row = screen.firstElementChild!
+    setHeader(
+      { garage: '选车', listen: '听一听', match: '汽车回家' }[task],
+      '返回上一级',
+      exit,
+    )
+    if (title !== '三辆车都找到了！') return
+    const heading = document.createElement('h2')
+    heading.textContent = title
+    row.append(heading)
+  }
+  function shuffled(ids: number[]) {
+    for (let i = ids.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1))
+      ;[ids[i], ids[j]] = [ids[j], ids[i]]
+    }
+    return ids
+  }
+  function round() {
+    const match = task === 'match'
+    const answer = targets[index]
+    const name = fleet[answer].name
+    const word = english ? fleet[answer].english : name
+    const sound = !match && rule === 1
+    const group = garages.find((g) => g.ids.includes(answer))!
+    const size = big.includes(answer)
+    const prompt = match
+      ? [
+          '谁的停车位？',
+          '哪辆车和圆圈同色？',
+          size ? '找一辆大车' : '找一辆小车',
+          group.title + '，是哪辆车？',
+        ][rule]
+      : sound && !muted()
+        ? '听声音，猜一猜'
+        : english
+          ? word
+          : '找一找，' + name + '在哪里？'
+    header(match ? '汽车回家' : '听一听')
+    const counter = document.createElement('strong')
+    counter.textContent = index + 1 + ' / 3'
+    screen.querySelector('.bar')!.append(counter)
+    const repeat = () =>
+      sound && !muted()
+        ? playSound(answer)
+        : say(prompt, !match && english && !sound ? 'en-US' : 'zh-CN')
+    const toggle = control(
+      match ? rules[rule] + ' ↻' : (sound ? '听声音' : '听名字') + ' ↻',
+      () => {
+        if (solved) return
+        clearTimeout(timer)
+        rule = (rule + 1) % (match ? 4 : 2)
+        index = 0
+        startRounds()
+      },
+      'change-rule',
+    )
+    screen.querySelector('.bar')!.prepend(toggle)
+
+    const clue = control('', repeat, 'clue')
+    clue.setAttribute('aria-label', '重播题目')
+    const image = new Image()
+    image.src = preview(answer)
+    image.alt = ''
+    image.draggable = false
+    const message = document.createElement('span')
+    message.setAttribute('role', 'status')
+    message.textContent = prompt
+    clue.append(image, message)
+    if (match && rule !== 0) {
+      const sample = document.createElement('span')
+      sample.className = 'sample-rule'
+      if (rule === 1) sample.style.background = palette[paintIndex(answer)]
+      else if (rule === 2) sample.textContent = size ? '🚌' : '🚗'
+      else sample.textContent = group.icon
+      clue.prepend(sample)
+      image.hidden = true
+    }
+    if (!match && !muted()) {
+      image.hidden = true
+      timer = window.setTimeout(() => {
+        image.hidden = false
+      }, 4200)
+    }
+    const cards = document.createElement('div')
+    cards.className = 'answers'
+    screen.append(clue, cards)
+    // Avoid presenting nearly identical silhouettes in a shape puzzle.
+    const similar = [
+      [6, 14],
+      [0, 5, 8, 17],
+      [2, 3, 16, 19, 20],
+      [9, 15],
+    ]
+    const family = similar.find((group) => group.includes(answer)) || [answer]
+    const others = fleet
+      .map((_, i) => i)
+      .filter((id) => {
+        if (sound)
+          return (
+            !groups.find((g) => g.includes(answer))!.includes(id) &&
+            groups.some((g) => g.includes(id))
+          )
+        if (!match) return id !== answer
+        if (rule === 1) return paintIndex(id) !== paintIndex(answer)
+        if (rule === 2) return size ? small.includes(id) : big.includes(id)
+        if (rule === 3) return !group.ids.includes(id)
+        return !family.includes(id)
+      })
+    const ids = shuffled(others).slice(0, index === 0 ? 1 : 2)
+    let solved = false
+    function guess(id: number) {
+      if (solved) return
+      clearTimeout(timer)
+      if (id !== answer) {
+        const hint = '这是' + fleet[id].name + '，再试试吧！'
+        say(hint)
+        if (!match) image.hidden = false
+        message.textContent = hint
+        timer = window.setTimeout(() => {
+          message.textContent = prompt
+        }, 1500)
+        return
+      }
+      solved = true
+      celebrate(clue)
+      clue.onclick = null
+      clue.classList.add('solved')
+      clue.querySelector('.sample-rule')?.remove()
+      image.hidden = false
+      message.textContent = '找到了，' + name + '！'
+      say(name + '，找到了！')
+      tone(710)
+      timer = window.setTimeout(() => {
+        index++
+        if (index < 3) round()
+        else {
+          header('三辆车都找到了！')
+          const row = document.createElement('div')
+          row.className = 'answers'
+          for (const id of targets.slice(0, 3))
+            row.append(vehicle(id, () => choose(id, english)))
+          screen.append(
+            row,
+            control('再玩一次', () => open(task), 'again'),
+          )
+          say('真棒！三辆车都找到了。')
+        }
+      }, 1750)
+    }
+    for (const id of shuffled([...ids, answer])) {
+      const option = vehicle(id, () => guess(id))
+      if (id === answer) guide(option, match ? { to: clue } : { voice: name })
+      cards.append(option)
+      if (match) enableDragging(option, clue, () => guess(id))
+    }
+    if (match) say(rule === 0 ? '看看影子，哪辆车能停进来？' : prompt)
+    else repeat()
+  }
+  function startRounds() {
+    targets = shuffled(fleet.map((_, i) => i))
+    if (task === 'listen' && rule === 1)
+      targets = shuffled(groups.map((group) => shuffled(group)[0]))
+    if (
+      task === 'match' &&
+      rule === 1 &&
+      new Set(targets.map(paintIndex)).size === 1
+    )
+      rule = 2
+    if (task === 'match' && rule === 2) targets = shuffled([...big, ...small])
+    round()
+  }
+  function open(activity: Activity) {
+    close()
+    task = activity
+    screen.dataset.task = task
+    screen.hidden = false
+    if (task === 'garage') {
+      header('选一辆车')
+      const language = control(
+        english ? '中文' : 'English',
+        () => {
+          english = !english
+          localStorage.setItem('vehicleLanguage', english ? 'en' : 'zh')
+          open('garage')
+        },
+        'language',
+      )
+      const tabs = document.createElement('div')
+      tabs.className = 'categories'
+      const row = document.createElement('div')
+      row.className = 'collection'
+      function showGroup(next: number) {
+        page = next
+        Array.from(tabs.querySelectorAll('button:not(.language)')).forEach(
+          (tab, i) => tab.setAttribute('aria-pressed', String(i === next)),
+        )
+        row.replaceChildren(
+          ...garages[page].ids.map((id) =>
+            vehicle(id, () => choose(id, english)),
+          ),
+        )
+      }
+      garages.forEach(({ title, icon }, i) => {
+        const tab = control(title, () => {
+          showGroup(i)
+          say(title)
+        })
+        const badge = document.createElement('span')
+        badge.textContent = icon
+        tab.prepend(badge)
+        tab.setAttribute('aria-label', title)
+        tabs.append(tab)
+      })
+      tabs.append(language)
+      screen.append(tabs, row)
+      showGroup(page)
+      say(
+        english ? 'Pick a vehicle' : '想玩哪辆车？',
+        english ? 'en-US' : 'zh-CN',
+      )
+    } else {
+      index = 0
+      rule = 0
+      startRounds()
+    }
+  }
+  return { open, close }
+}

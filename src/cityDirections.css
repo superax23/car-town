@@ -1,0 +1,66 @@
+#transit .directions button {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  min-width: clamp(70px, 18vw, 103px);
+  border-radius: 24px;
+  font-size: clamp(16px, 3vmin, 23px);
+  padding: 0.35em 0.65em;
+  background: #fff9e9;
+  box-shadow: 0 5px #447491;
+}
+#transit .directions button b {
+  font-size: 1.65em;
+  line-height: 1;
+}
+#transit .directions button.suggested {
+  background: linear-gradient(#ffed83, #ffb933);
+  box-shadow: 0 5px #d17a27;
+}
+#transit .directions .suggested::after {
+  content: '★';
+  position: absolute;
+  top: -0.65em;
+  right: -0.42em;
+  color: #ffe149;
+  background: #126d62;
+  width: 1.6em;
+  line-height: 1.6;
+  border-radius: 50%;
+  border: 2px solid white;
+}
+.route-map {
+  position: absolute;
+  top: var(--below-head);
+  left: 3vw;
+  width: clamp(70px, 17vmin, 108px);
+  aspect-ratio: 1;
+  background: #69bd95;
+  border: 3px solid white;
+  border-radius: 22%;
+  box-shadow: 0 4px #27487255;
+  pointer-events: none;
+}
+.route-map svg {
+  display: block;
+  width: 100%;
+}
+@media (orientation: portrait) {
+  .route-map {
+    top: calc(var(--below-head) + 60px);
+  }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  #transit:has(.route-map) .route-strip {
+    font-size: 14px;
+    top: var(--below-head);
+    padding: 2px 6px;
+  }
+  #transit:has(.route-map) .route-strip span {
+    padding-block: 2px;
+  }
+  #transit .directions button {
+    font-size: 15px;
+    padding-block: 0.25em;
+  }
+}

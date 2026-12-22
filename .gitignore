@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.DS_Store
+
+# Local tools and deployment artifacts
+.workbuddy/
+.wbapp_*.genie
+*.miora
+*-QR.png
+.env
+.env.*
+!.env.example

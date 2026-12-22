@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#81dcff" />
+    <title>汽车小镇 · Car Town</title>
+    <template id="three-license">
+The MIT License
+
+Copyright © 2010-2025 three.js authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+    </template>
+  </head>
+  <body>
+    <main>
+      <div id="world"></div>
+      <canvas id="driveway" hidden></canvas>
+      <div id="platform"></div>
+      <canvas
+        id="car"
+        aria-label="小汽车，左右拖动旋转，点车灯开灯，点车身按喇叭"
+      ></canvas>
+      <canvas id="effects"></canvas>
+      <section id="town" aria-label="汽车小镇"></section>
+      <header id="scene-header">
+        <button id="home" class="round" hidden></button>
+        <h1><span id="logo"></span><span id="scene-title">汽车小镇</span></h1>
+        <button id="sound" class="round" aria-label="关闭声音"></button>
+        <button id="full" class="round" aria-label="全屏"></button>
+      </header>
+      <div id="extras" aria-label="我的汽车状态"></div>
+      <div id="status" role="status" hidden></div>
+      <div id="washMeter" hidden><div></div></div>
+      <div id="tool" hidden></div>
+      <section id="studio" hidden>
+        <div class="samples"></div>
+        <div class="sprayer"></div>
+        <div class="studio-tools"></div>
+      </section>
+      <nav aria-label="玩具操作"></nav>
+      <section id="games" hidden aria-label="汽车乐园"></section>
+      <section id="service" hidden aria-label="汽车服务区">
+        <div class="station"></div>
+        <div class="service-footer">
+          <button class="service-title"><strong role="status"></strong></button>
+          <div class="service-controls">
+            <button class="service-action"></button>
+          </div>
+        </div>
+      </section>
+      <section id="site" hidden aria-label="快乐建筑工地">
+        <div class="crew"></div>
+        <div class="house-tools" hidden>
+          <button>墙面</button><button>屋顶</button><button>门窗</button>
+          <button aria-label="开关灯">💡</button
+          ><button aria-label="换建筑">小屋 ↻</button>
+        </div>
+        <div id="bridge" hidden>
+          <div class="bridge-stars"></div>
+          <div class="site-name">
+            <strong class="site-title"></strong>
+          </div>
+          <button class="river" aria-label="建桥操作区"></button>
+          <button class="place"></button>
+        </div>
+        <div id="mine" hidden>
+          <div class="mine-shelf"></div>
+          <div class="site-name">
+            <strong class="site-title"></strong>
+          </div>
+          <button class="find"></button>
+          <div class="choices"></div>
+          <button class="haul"></button>
+          <button class="mine-switch" hidden></button>
+        </div>
+        <div class="site-name">
+          <strong class="site-title" role="status"></strong>
+        </div>
+        <button class="work-area" tabindex="-1"></button>
+        <div class="guide" aria-hidden="true">
+          <svg viewBox="0 0 72 80">
+            <circle
+              cx="22"
+              cy="18"
+              r="15"
+              fill="#fff8"
+              stroke="white"
+              stroke-width="4"
+            />
+            <path
+              d="M26 69 6 48Q0 40 9 37L20 44 16 18Q16 8 26 12L32 35Q34 25 43 30Q49 24 55 32Q66 27 67 42L66 58 58 69Z"
+              fill="#fffbe9"
+              stroke="#20537a"
+              stroke-width="4"
+              stroke-linejoin="round"
+            />
+            <rect
+              x="24"
+              y="63"
+              width="38"
+              height="13"
+              rx="5"
+              fill="#ffba21"
+              stroke="#20537a"
+              stroke-width="4"
+            />
+          </svg>
+        </div>
+        <div class="machine-controls" hidden>
+          <button aria-label="向左开">←</button>
+          <button aria-label="向右开">→</button>
+          <button class="tool"></button>
+          <button aria-label="重新摆放">↻</button>
+        </div>
+        <div class="work-stars"></div>
+        <button class="work"></button>
+        <button class="again-site" hidden>再修一次</button>
+      </section>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

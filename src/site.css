@@ -1,0 +1,343 @@
+#extras #construction {
+  background: #ffce43;
+  box-shadow: 0 5px #dd8431;
+}
+#site {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: none;
+}
+#site button {
+  pointer-events: auto;
+}
+main:has(#site:not([hidden])) #world {
+  background: #ffd897 url(./worksite.svg) center top/100% 56% no-repeat;
+}
+main:has(#site:not([hidden])) :is(#platform, nav, #extras, #effects) {
+  display: none;
+}
+.crew {
+  display: flex;
+  gap: min(1.1vw, 2vh);
+  margin-top: 2.5vh;
+  align-items: center;
+}
+.crew button {
+  width: clamp(38px, min(8.2vw, 9vh), 82px);
+  aspect-ratio: 1.22;
+  position: relative;
+  background: #ffffffab;
+  border: 3px solid #fff;
+  border-radius: 28%;
+  box-shadow: 0 0.5vh #459fc974;
+}
+.crew button img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.crew button.working {
+  background: #fff3b6;
+  border-color: #ffaf14;
+  transform: scale(1.16);
+  box-shadow:
+    0 0 0 3px white,
+    0 6px 0 #da9136;
+}
+.crew button.passed:after {
+  content: '✓';
+  position: absolute;
+  right: -0.42em;
+  bottom: -0.36em;
+  background: #14965c;
+  border: 2px solid white;
+  border-radius: 50%;
+  color: white;
+  padding: 0 0.23em;
+  font-size: clamp(12px, 2vh, 22px);
+}
+.site-name {
+  display: flex;
+  align-items: center;
+  gap: 0.45em;
+  margin-top: 2.3vh;
+  font-size: clamp(20px, 4vh, 42px);
+  color: #1f5274;
+}
+.site-title {
+  paint-order: stroke fill;
+  -webkit-text-stroke: 0.19em white;
+  filter: drop-shadow(0 3px #29788b44);
+}
+.work-area {
+  position: absolute;
+  inset: 22% 0 18%;
+  width: 100%;
+  cursor: grab;
+}
+.work-area:active {
+  transform: none;
+  cursor: grabbing;
+}
+.work-stars {
+  display: flex;
+  position: absolute;
+  bottom: 16%;
+  gap: 0.14em;
+  font-size: clamp(25px, 5vh, 51px);
+  color: #82573886;
+  line-height: 1;
+  paint-order: stroke fill;
+  -webkit-text-stroke: 0.1em white;
+}
+.work-stars .won {
+  color: #ffbb12;
+  filter: drop-shadow(0 0.05em #bf7416);
+}
+.work,
+.again-site {
+  position: absolute;
+  bottom: max(3.2vh, env(safe-area-inset-bottom));
+  background: linear-gradient(#ffdf67, #ffb62a);
+  padding: 0.38em 1.2em;
+  border: 0.14em solid #fff;
+  border-radius: 99px;
+  box-shadow:
+    0 0.18em #d87320,
+    0 0.35em 0.5em #b66a3940;
+  display: flex;
+  align-items: center;
+  gap: 0.35em;
+  font-size: clamp(20px, 3.8vh, 38px);
+}
+.work svg {
+  width: 1.52em;
+}
+.work:disabled {
+  transform: translateY(3px);
+  box-shadow: 0 0.07em #d87320;
+}
+.hint .work {
+  animation: nudge 1.5s ease-in-out infinite;
+}
+@keyframes nudge {
+  50% {
+    transform: scale(1.06);
+  }
+}
+#site.finished .site-title {
+  color: #13754b;
+}
+#site.finished .crew button {
+  background: #f0ffdf;
+}
+@media (max-aspect-ratio: 1/1) {
+  .crew {
+    margin-top: 12vh;
+    gap: 2vw;
+  }
+  .crew button {
+    width: 12vw;
+  }
+  .site-name {
+    margin-top: 3vh;
+    font-size: clamp(24px, 5.5vw, 34px);
+  }
+  .work-area {
+    inset: 32% 0 19%;
+  }
+  .work-stars {
+    bottom: 18%;
+  }
+  .work,
+  .again-site {
+    bottom: 6%;
+  }
+}
+@media (max-aspect-ratio: 7/10) {
+  #extras {
+    gap: 1vw;
+  }
+  #extras button {
+    font-size: 3.25vw;
+    padding: 0.6em 0.33em;
+  }
+}
+@media (max-height: 510px) and (orientation: landscape) {
+  .work,
+  .again-site {
+    font-size: 4.4vh;
+    bottom: 2.5vh;
+    padding: 0.19em 1em;
+  }
+  .site-name {
+    margin-top: 1.2vh;
+  }
+  .crew button {
+    width: 8.6vh;
+  }
+  #extras button {
+    font-size: min(2vw, 14px);
+  }
+}
+.guide {
+  display: none;
+}
+.paper {
+  position: absolute;
+  top: -6vh;
+  width: 1.3vh;
+  height: 2.4vh;
+  border-radius: 4px;
+  animation: shower 2.4s ease-in both;
+}
+@keyframes shower {
+  to {
+    transform: translate(4vw, 112vh) rotate(720deg);
+  }
+}
+@media (max-aspect-ratio: 7/10) {
+  main:has(#site:not([hidden])) #world {
+    background-size: 100% 63%;
+  }
+}
+.machine-controls button {
+  background: white;
+  border: 3px solid white;
+  border-radius: 99px;
+  box-shadow: 0 4px #cd8736;
+  font-weight: bold;
+  color: #24516b;
+}
+.machine-controls {
+  position: absolute;
+  bottom: 4vh;
+  display: flex;
+  align-items: center;
+  gap: 2vw;
+}
+.machine-controls button {
+  width: clamp(46px, 10vh, 90px);
+  aspect-ratio: 1;
+  font-size: clamp(26px, 5vh, 48px);
+  background: #abedff;
+}
+.machine-controls .tool {
+  aspect-ratio: auto;
+  width: 5.2em;
+  padding: 0.6em 0;
+  font-size: clamp(18px, 3.8vh, 36px);
+  background: #ffcf49;
+}
+.machine-controls button:last-child {
+  background: #fff;
+}
+@media (max-aspect-ratio: 1/1) {
+  .machine-controls {
+    bottom: 10vh;
+  }
+  .machine-controls button {
+    width: 16vw;
+  }
+  .machine-controls .tool {
+    font-size: 5vw;
+  }
+}
+.house-tools {
+  display: flex;
+  gap: 1vw;
+  margin-top: 2.6vh;
+}
+.house-tools button {
+  display: flex;
+  align-items: center;
+  gap: 0.35em;
+  font-size: clamp(15px, 2.8vh, 28px);
+  font-weight: bold;
+  color: #24516b;
+  background: white;
+  padding: 0.42em 0.65em;
+  border-radius: 99px;
+  box-shadow: 0 4px #459fc974;
+}
+.house-tools button:nth-child(-n + 3):before {
+  content: '';
+  width: 1.2em;
+  height: 1.2em;
+  border-radius: 50%;
+  background: var(--paint);
+}
+.house-tools button:disabled {
+  opacity: 0.62;
+}
+@media (max-aspect-ratio: 1/1) {
+  .house-tools {
+    margin-top: 19vh;
+  }
+  .house-tools button {
+    font-size: 3.6vw;
+  }
+}
+@media (max-height: 510px) and (orientation: landscape) {
+  .house-tools button {
+    font-size: 3.2vh;
+  }
+}
+#site .crew button:disabled {
+  opacity: 1;
+  cursor: default;
+}
+
+#site.road.finished > :is(.side-quest, .again-site) {
+  top: auto;
+  bottom: max(6vh, env(safe-area-inset-bottom));
+  width: min(39vw, 7em);
+  min-height: 44px;
+  padding: 0.5em 0;
+  justify-content: center;
+  border-radius: 99px;
+  font-size: clamp(16px, min(5vw, 3.4vh), 28px);
+}
+#site.road.finished > .side-quest {
+  right: auto;
+  left: 52%;
+}
+#site.road.finished > .again-site {
+  right: 52%;
+}
+@media (orientation: portrait) {
+  #site.road.finished > .site-name {
+    top: calc(var(--below-head) + 18vw);
+    font-size: 5.6vw;
+  }
+}
+
+.build-slot {
+  position: absolute;
+  translate: -50% -50%;
+  border: 3px dashed white;
+  border-radius: 10px;
+  box-shadow: 0 0 0 2px #117865, inset 0 0 0 2px #117865;
+  background: #6effb64a;
+  pointer-events: none;
+}
+.house-piece {
+  position: absolute;
+  right: 10%;
+  top: 37%;
+  width: clamp(56px, 15vmin, 96px);
+  border: 3px solid white;
+  background: #fff5cf;
+  box-shadow: 0 5px #dd9831;
+  border-radius: 20%;
+  padding: 5px;
+  cursor: grab;
+  z-index: 2;
+}
+.house-piece svg {
+  display: block;
+  pointer-events: none;
+}

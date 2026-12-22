@@ -1,0 +1,242 @@
+#extras #factory {
+  background: #ffde72;
+}
+#studio {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+#studio button {
+  pointer-events: auto;
+}
+#studio .samples,
+.studio-tools {
+  position: absolute;
+  left: 50%;
+  translate: -50% 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: min(1.4vw, 2vh);
+}
+#studio .samples {
+  top: var(--below-head);
+  border: 3px solid white;
+  border-radius: 4vh;
+  padding: min(1.7vw, 1.1vh) min(2vw, 2vh);
+  background: #fffef4;
+  box-shadow: 0 5px #37749c61;
+}
+.samples button,
+.samples span {
+  border-radius: 50%;
+  width: min(8.6vw, 7vh);
+  aspect-ratio: 1;
+  box-shadow: inset 0 -4px #193e602e;
+  border: 2px solid #193e601a;
+}
+.samples button[aria-pressed='true'],
+.samples .wanted {
+  outline: 3px solid #214963;
+  outline-offset: 2px;
+}
+.samples .badge {
+  background: #ffdc72;
+  color: #e93e53;
+  font-size: min(7vw, 5vh);
+  display: grid;
+  place-items: center;
+  line-height: 1;
+}
+.samples .hub {
+  border: min(1.4vw, 1vh) solid #2f4259;
+  box-shadow: inset 0 0 0 3px white;
+}
+.samples span {
+  display: grid;
+  place-items: center;
+  opacity: 0.4;
+  background: #bcdde8;
+}
+.samples span svg {
+  width: 90%;
+}
+.samples .installed,
+.samples .wanted {
+  opacity: 1;
+  background: #7cedb2;
+}
+.samples .wanted {
+  background: #ffd641;
+  scale: 1.12;
+}
+.studio-tools {
+  bottom: max(3vh, env(safe-area-inset-bottom));
+  gap: 2vw;
+}
+.studio-tools button {
+  display: grid;
+  justify-items: center;
+  gap: 0.1em;
+  white-space: nowrap;
+  background: #fffdf1;
+  border: 3px solid white;
+  border-radius: 3vmin;
+  width: min(17vw, 16vh);
+  box-shadow: 0 5px #4584a7;
+  padding: 0.22em;
+  font-size: clamp(14px, min(4vw, 3vh), 30px);
+}
+.studio-tools button[aria-pressed='true'],
+.studio-tools .suggest {
+  background: #ffcf41;
+  box-shadow: 0 5px #cd7523;
+}
+.studio-tools button:last-child:not([aria-pressed]) {
+  background: #b2f7cf;
+}
+.studio-tools svg {
+  width: min(10vw, 9vh);
+}
+.building-car .studio-tools button {
+  width: min(26vw, 20vh);
+}
+.building-car .studio-tools button:last-child.suggest {
+  background: #ffcf41;
+}
+#studio .sprayer {
+  position: absolute;
+  opacity: 0;
+  width: min(20vw, 18vh);
+  left: 21%;
+  top: 44%;
+  filter: drop-shadow(0 4px 2px #1235);
+}
+.sprayer:after {
+  content: '';
+  position: absolute;
+  inset: 22% -70% 24% 94%;
+  background: radial-gradient(circle, var(--ink) 35%, transparent 45%) 0
+    0/1.5vmin 1.5vmin;
+  clip-path: polygon(0 50%, 100% 0, 100% 100%);
+}
+main:has(#studio:not([hidden])) #world {
+  background:
+    linear-gradient(#71d4ff, #c7f2ff 24%, transparent 24%),
+    repeating-linear-gradient(90deg, #c6e5ee 0 13vw, #e9f8fa 13vw 14vw), #afe3ef;
+}
+main:has(#studio:not([hidden])) #world:after {
+  content: '';
+  position: absolute;
+  inset: 61% 0 0;
+  background: linear-gradient(#7595b6, #b6d9ed);
+  border-top: 1.6vh solid #ffcb54;
+}
+@media (max-aspect-ratio: 1/1) {
+  main #extras {
+    top: var(--below-head);
+    bottom: auto;
+    gap: 0.7vw;
+  }
+  main #extras button {
+    font-size: 3.1vw;
+    padding: 0.5em 0.32em;
+    gap: 0.15em;
+  }
+  main #extras svg {
+    width: 1.35em;
+  }
+  .studio-tools {
+    bottom: 7vh;
+  }
+  .studio-tools button {
+    padding: 0.45em 0.1em;
+    border-radius: 4vw;
+  }
+  #studio .samples {
+    top: calc(var(--below-head) + 2vh);
+  }
+  .samples button,
+  .samples span {
+    width: 8.6vw;
+  }
+}
+#studio .mount {
+  position: absolute;
+  inset: 27% auto auto 50%;
+  translate: -50% 0;
+  width: min(82vw, 66vh);
+  height: 46%;
+  display: grid;
+  place-items: center;
+}
+.mount svg {
+  display: none;
+}
+.mount.empty svg {
+  display: block;
+  height: 100%;
+  max-width: 100%;
+  opacity: 0.42;
+  filter: grayscale(1) brightness(1.25);
+  stroke-dasharray: 3 2;
+}
+#studio button {
+  transition: none;
+}
+#studio .samples button:active {
+  cursor: grabbing;
+}
+#studio .samples:has(button[style*='translate']) {
+  z-index: 1;
+}
+#studio .samples :is(.body, .roof)[style*='translate']::after {
+  content: '';
+  position: absolute;
+  inset: 58% 10% -33%;
+  background: #294869;
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    100% 40%,
+    55% 40%,
+    40% 100%,
+    4% 100%,
+    19% 40%,
+    0 40%
+  );
+}
+main:has(#studio:not([hidden])) #platform {
+  top: calc(50% + var(--unit) * 1.25);
+}
+@media (max-height: 440px) and (orientation: landscape) {
+  #studio .samples {
+    top: calc(var(--below-head) - 0.6vh);
+  }
+  .samples button,
+  .samples span {
+    width: 8vh;
+  }
+  .studio-tools {
+    bottom: 2.5vh;
+  }
+  .studio-tools button {
+    width: 18vh;
+  }
+}
+@media (max-aspect-ratio: 7/10) {
+  #studio .samples {
+    top: calc(var(--below-head) + 1.5vh);
+    gap: 1.65vw;
+  }
+  #studio .samples button {
+    width: 8.7vw;
+  }
+  #studio .samples:has(.roof) {
+    gap: 1.15vw;
+  }
+  #studio .samples:has(.badge) button,
+  #studio .samples:has(.hub) button {
+    width: 12vw;
+  }
+}

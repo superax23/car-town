@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 900" preserveAspectRatio="xMidYMid slice">
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#58cbff"/><stop offset="1" stop-color="#ecfff2"/></linearGradient>
+ <linearGradient id="sand" x2="0" y2="1"><stop stop-color="#ffd181"/><stop offset="1" stop-color="#ffe6a0"/></linearGradient>
+ <g id="peak"><path fill="#bb6a50" d="M0 300 39 65Q46 20 98 18L232 0Q270 0 281 57L332 300Z"/><path fill="#ed9660" d="M0 300 39 65Q46 20 98 18L212 4 185 300Z"/><path fill="#ffc077" d="M34 111 39 65Q46 20 98 18L232 0Q270 0 281 57L207 79Z"/><path fill="#d68058" d="m15 206 182-36-3 32-185 41Z"/></g>
+ <g id="pine"><path stroke="#965747" stroke-width="20" d="M0 0V-70"/><path fill="#229c82" d="M-51-42Q-64-45-50-71L-11-155Q0-175 11-155L50-71Q64-45 51-42Z"/><path fill="#71d36d" d="M-35-90Q-49-90-37-113L-10-171Q0-186 10-171L37-113Q49-90 35-90Z"/></g>
+ <g id="crystal"><path fill="#6a56c8" d="m0 0-28-72 19-48 37 36L34-8Z"/><path fill="#b787ed" d="m0 0-28-72 28-6L18-4Z"/><path fill="#efd6ff" d="m-28-72 19-48 9 42Z"/><path fill="#9572ff" d="M-9-120 28-84 0-78Z"/></g>
+ <pattern id="grain" patternUnits="userSpaceOnUse" width="265" height="107"><g fill="#edac57" opacity=".47"><ellipse cx="62" cy="79" rx="12" ry="5"/><circle cx="82" cy="71" r="4"/><ellipse cx="184" cy="22" rx="7" ry="3"/></g></pattern>
+</defs>
+<path fill="url(#sky)" d="M0 0H1500V520H0Z"/>
+<g fill="white"><rect x="263" y="204" width="215" height="36" rx="18"/><circle cx="342" cy="195" r="43"/><circle cx="397" cy="211" r="29"/><rect x="1090" y="159" width="180" height="34" rx="17"/><circle cx="1160" cy="156" r="36"/></g>
+<path fill="#86d7cd" d="M0 400Q300 169 665 386Q930 168 1220 355L1500 250V530H0Z"/>
+<path fill="#61c5a4" d="M0 401Q294 290 671 443Q965 305 1500 366V514H0Z"/>
+<use href="#peak" x="-55" y="176"/><use href="#peak" transform="translate(250 330) scale(.6)"/>
+<use href="#peak" x="1200" y="199"/><use href="#peak" transform="translate(1050 307) scale(.65)"/>
+<use href="#pine" x="411" y="482"/><use href="#pine" transform="translate(489 471) scale(.61)"/>
+<use href="#pine" x="1056" y="487"/><use href="#pine" transform="translate(989 470) scale(.71)"/>
+<path fill="#693f47" d="M112 469V328H315V469Z"/>
+<path fill="none" stroke="#9d5b39" stroke-width="41" d="M108 478 121 319H309L323 478"/>
+<path fill="none" stroke="#ffbf5d" stroke-width="28" d="M108 478 121 319H309L323 478M74 316H350"/>
+<path fill="url(#sand)" d="M0 466Q322 447 691 478T1500 463V900H0Z"/>
+<path fill="url(#grain)" d="M0 498H1500V900H0Z"/>
+<use href="#crystal" x="1305" y="501"/><use href="#crystal" transform="translate(1341 505) rotate(34) scale(.72)"/><use href="#crystal" transform="translate(1277 510) rotate(-28) scale(.56)"/>
+</svg>
