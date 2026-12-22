@@ -121,7 +121,7 @@ main:has(#site:not([hidden])) :is(#platform, nav, #extras, #effects) {
   box-shadow: 0 0.07em #d87320;
 }
 .hint .work {
-  animation: nudge 1.5s ease-in-out infinite;
+  animation: nudge 1.5s ease-in-out 2;
 }
 @keyframes nudge {
   50% {

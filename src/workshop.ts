@@ -1,4 +1,4 @@
-import { guide, celebrate } from './guidance'
+import { celebrate } from './guidance'
 import { setLevel, levelOf, hasTires, energyOf } from './condition'
 import { icon } from './icons'
 import './workshop.css'
@@ -171,13 +171,18 @@ export function workshop(
         2,
       )
       prompt(job.hint, job.hint)
+      let misses = 0
       for (const option of shuffle([...options, job])) {
-        const item = button(
+        button(
           option.tool,
           option.art + '<span>' + option.tool + '</span>',
           () => {
             if (option !== job) {
               tone(320)
+              if (++misses < 2) {
+                prompt(job.hint, '这是' + option.tool + '。' + job.hint)
+                return
+              }
               tools
                 .querySelectorAll('button')
                 .forEach((item) =>
@@ -208,7 +213,6 @@ export function workshop(
           },
           tools,
         )
-        if (option === job) guide(item)
       }
     }
     button('检查汽车', wrench, () => {

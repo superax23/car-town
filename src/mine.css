@@ -67,7 +67,7 @@ main:has(#site #mine:not([hidden])) #world {
   scale: 0.68;
 }
 .choices button:not(:disabled) svg {
-  animation: bob 2s infinite ease-in-out;
+  animation: bob 2s 2 ease-in-out;
   animation-delay: inherit;
 }
 @keyframes bob {
@@ -98,9 +98,6 @@ main:has(#site #mine:not([hidden])) #world {
 }
 #mine[data-phase='sort'] .choices svg {
   width: 45%;
-}
-#mine .suggest {
-  outline: 5px solid #45c28b;
 }
 .haul {
   white-space: nowrap;

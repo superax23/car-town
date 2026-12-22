@@ -36,14 +36,6 @@
   box-shadow: 0 3px 0 #ab6933;
   font-weight: 900;
 }
-.dock-cue.delayed {
-  animation: dock-hint 0.35s 3s backwards;
-}
-@keyframes dock-hint {
-  from {
-    opacity: 0;
-  }
-}
 @media (max-aspect-ratio: 2/3) {
   #transit .dock-actions {
     bottom: 17%;
@@ -51,4 +43,23 @@
   #transit:has(.dock-field) .route-strip {
     top: 21%;
   }
+}
+
+#transit .dock-actions .dock-color {
+  min-width: 48px;
+  min-height: 48px;
+  padding: 5px;
+  font-size: 0;
+}
+.dock-color::before {
+  content: '';
+  display: block;
+  width: 40px;
+  height: 32px;
+  background: var(--cargo);
+  border-radius: 6px;
+  box-shadow: inset 0 -5px #0002;
+}
+.dock-color:disabled {
+  opacity: 0.4;
 }

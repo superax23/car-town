@@ -1,5 +1,4 @@
 import { illustrate } from './actionArt'
-import { guide } from './guidance'
 import type { vehicleSound } from './sounds'
 import { startHarbor } from './harbor'
 import { icon } from './icons'
@@ -247,6 +246,7 @@ export function setupTransit(
     function marker(label: string, point: Point, run: () => void) {
       const node = button('↓', run)
       node.className = 'ride-marker'
+      if (label.startsWith('座位')) node.classList.add('seat')
       node.setAttribute('aria-label', label)
       ui.append(node)
       markers.push({ node, point })
@@ -426,7 +426,7 @@ export function setupTransit(
         ]
         if (Math.random() < 0.5) options.reverse()
         for (const name of options) {
-          const choice = button(symbols[name] + ' ' + name, () => {
+          button(symbols[name] + ' ' + name, () => {
             if (name !== destination) {
               say(wish)
               return
@@ -436,7 +436,6 @@ export function setupTransit(
             tone(800)
             service()
           })
-          if (name === destination) guide(choice, { voice: wish })
         }
         return
       }
@@ -453,8 +452,8 @@ export function setupTransit(
             tone(880, 0.25, 0.18)
             route.textContent = school ? '到学校啦！' : '乘客都送到啦！'
             say(route.textContent)
+            button('返回', exit)
             button('再玩一次', () => open(key))
-            button('换个任务', exit)
           },
         ),
       )

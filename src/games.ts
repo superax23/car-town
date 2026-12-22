@@ -21,6 +21,7 @@ export function setupGames(
   )
   if (page < 0) page = 0
   let timer = 0
+  let updateListening: (() => void) | undefined
   let task: Activity = 'garage'
   let targets: number[] = []
   let rule = 0
@@ -38,6 +39,7 @@ export function setupGames(
   let index = 0
   function close() {
     clearTimeout(timer)
+    updateListening = undefined
     screen.hidden = true
     screen.replaceChildren()
   }
@@ -45,7 +47,7 @@ export function setupGames(
     const button = document.createElement('button')
     button.className = className
     button.textContent = label
-    if (label === '再玩一次') illustrate(button, label)
+    if (className === 'again') illustrate(button, label)
     button.onclick = action
     return button
   }
@@ -99,7 +101,7 @@ export function setupGames(
           size ? '找一辆大车' : '找一辆小车',
           group.title + '，是哪辆车？',
         ][rule]
-      : sound && !muted()
+      : sound
         ? '听声音，猜一猜'
         : english
           ? word
@@ -144,11 +146,16 @@ export function setupGames(
       clue.prepend(sample)
       image.hidden = true
     }
-    if (!match && !muted()) {
-      image.hidden = true
-      timer = window.setTimeout(() => {
-        image.hidden = false
-      }, 4200)
+    if (!match) {
+      // Muting mid-round must not leave a silent question mark.
+      updateListening = () => {
+        const visual = muted() || (!sound && !window.speechSynthesis)
+        image.hidden = !visual
+        message.textContent = visual ? '看看影子，找一找' : prompt
+        if (visual) delete clue.dataset.demo
+        else guide(clue, { voice: '点问号，再听一次吧' })
+      }
+      updateListening()
     }
     const cards = document.createElement('div')
     cards.className = 'answers'
@@ -169,13 +176,14 @@ export function setupGames(
             !groups.find((g) => g.includes(answer))!.includes(id) &&
             groups.some((g) => g.includes(id))
           )
-        if (!match) return id !== answer
+        if (!match) return !family.includes(id)
         if (rule === 1) return paintIndex(id) !== paintIndex(answer)
         if (rule === 2) return size ? small.includes(id) : big.includes(id)
         if (rule === 3) return !group.ids.includes(id)
         return !family.includes(id)
       })
     const ids = shuffled(others).slice(0, index === 0 ? 1 : 2)
+    let misses = 0
     let solved = false
     function guess(id: number) {
       if (solved) return
@@ -183,14 +191,23 @@ export function setupGames(
       if (id !== answer) {
         const hint = '这是' + fleet[id].name + '，再试试吧！'
         say(hint)
-        if (!match) image.hidden = false
+        misses++
+        if (misses >= 2 && (!match || rule === 0)) {
+          image.hidden = false
+          updateListening = undefined
+          clue.classList.add('preview')
+          delete clue.dataset.demo
+        }
         message.textContent = hint
         timer = window.setTimeout(() => {
-          message.textContent = prompt
+          if (updateListening) updateListening()
+          else message.textContent = prompt
         }, 1500)
         return
       }
       solved = true
+      updateListening = undefined
+      delete clue.dataset.demo
       celebrate(clue)
       clue.onclick = null
       clue.classList.add('solved')
@@ -208,17 +225,19 @@ export function setupGames(
           row.className = 'answers'
           for (const id of targets.slice(0, 3))
             row.append(vehicle(id, () => choose(id, english)))
-          screen.append(
-            row,
+          const endings = document.createElement('div')
+          endings.className = 'answers'
+          endings.append(
+            control('返回', exit, 'again'),
             control('再玩一次', () => open(task), 'again'),
           )
+          screen.append(row, endings)
           say('真棒！三辆车都找到了。')
         }
       }, 1750)
     }
     for (const id of shuffled([...ids, answer])) {
       const option = vehicle(id, () => guess(id))
-      if (id === answer) guide(option, match ? { to: clue } : { voice: name })
       cards.append(option)
       if (match) enableDragging(option, clue, () => guess(id))
     }
@@ -293,5 +312,5 @@ export function setupGames(
       startRounds()
     }
   }
-  return { open, close }
+  return { open, close, soundChanged: () => updateListening?.() }
 }

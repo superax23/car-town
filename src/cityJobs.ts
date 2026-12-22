@@ -155,7 +155,7 @@ export function startJob(
     text: string,
     names: string[],
     targets?: T.Object3D[],
-    suggested = 0,
+    suggested?: number,
     hotspot?: T.Object3D | T.Object3D[],
   ) {
     clear()
@@ -166,7 +166,7 @@ export function startJob(
         const option = button(
           name,
           () => {
-            if (i === suggested) celebrate(option)
+            if (names.length === 1 || suggested === i) celebrate(option)
             clear()
             tone(620)
             resolve(i)
@@ -184,9 +184,7 @@ export function startJob(
           pin.setAttribute('aria-label', i ? '向上的红绿灯' : '向右的红绿灯')
           pin.classList.add('signal-choice')
           pin.innerHTML = actionArt(name)
-          if (i === suggested) guide(pin)
-        } else if (i === suggested)
-          guide(option, { voice: names.length === 1 ? name : '点点这里吧' })
+        } else if (names.length === 1) guide(option, { voice: name })
       })
     })
   }
@@ -1135,7 +1133,6 @@ export function startJob(
             },
             face,
           )
-          if (model === friend) guide(hit, { voice: '找到' + name + '了吗？' })
           hit.classList.add('animal-hit')
           hit.setAttribute('aria-label', riders[animal])
         }
@@ -1461,9 +1458,11 @@ export function startJob(
       part(spot, 'round', white, -1, 3.15, 3.16, 1.23, 0.7, 0.12)
       const child = actor(4, spot, -2, 0.2, 4)
       facePoint(child, 0, 0)
-      await choose('在哪里等公交？', ['人行道', '车道']).then(async (i) => {
-        if (i) await action('人行道', '在站台里面等车')
-      })
+      await choose('在哪里等公交？', ['人行道', '车道'], undefined, 0).then(
+        async (i) => {
+          if (i) await action('人行道', '在站台里面等车')
+        },
+      )
       facePoint(child, 0, 3)
       await move(child, [0, 0.2, 3])
       facePoint(child, 0, 0)
@@ -1514,8 +1513,8 @@ export function startJob(
     clear()
     prompt(title + '完成啦！')
     ;[523, 659, 784, 1047].forEach((hz, i) => tone(hz, 0.2, i * 0.13))
+    button('返回', exit)
     button('再玩一次', replay)
-    button('换个任务', exit)
   }
   void run()
   return {

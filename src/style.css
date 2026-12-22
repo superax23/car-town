@@ -472,7 +472,7 @@ main:has(#games:not([hidden])) :is(#car, #platform, #extras, nav, #effects) {
   font-size: 2.6em;
   color: #ffda56;
 }
-[data-task='match'] .clue:not(.solved) img {
+.clue:not(.solved, .preview) img {
   filter: brightness(0) opacity(0.65);
 }
 .clue.solved {
@@ -660,7 +660,7 @@ nav button[data-id='action'] {
   }
 }
 nav .steer-hint span {
-  animation: steer 0.8s ease-in-out infinite alternate;
+  animation: steer 0.8s ease-in-out 2 alternate;
 }
 @keyframes steer {
   to {

@@ -527,7 +527,7 @@ export function setupSite(
     }
     if (freeIndex !== undefined) {
       idle += dt
-      ui.classList.toggle('hint', idle > 3 && !gesture)
+      ui.classList.toggle('hint', idle > 5 && idle < 8 && !gesture)
       hint.style.left = '55%'
       hint.style.top = '53%'
       hint.dataset.direction =
@@ -568,7 +568,7 @@ export function setupSite(
     }
     ui.classList.toggle(
       'hint',
-      progress < finish && idle > 2.8 && !moving && !gesture,
+      progress < finish && idle > 5 && idle < 8 && !moving && !gesture,
     )
     const pose = [
       progress,

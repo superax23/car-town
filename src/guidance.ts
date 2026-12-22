@@ -67,7 +67,7 @@ export function setupGuidance(say: (message: string) => void) {
   document.querySelector('main')!.append(layer)
   let current: HTMLElement | undefined, config: Demo | undefined
   let since = 0,
-    spoken = false
+    demonstrated = false
   const pointers = new Set<number>()
   function reset() {
     current = undefined
@@ -75,7 +75,7 @@ export function setupGuidance(say: (message: string) => void) {
     layer.hidden = true
     hand.getAnimations().forEach((a) => a.cancel())
     since = performance.now()
-    spoken = false
+    demonstrated = false
   }
   reset()
   window.addEventListener(
@@ -100,23 +100,23 @@ export function setupGuidance(say: (message: string) => void) {
     reset()
   })
   window.addEventListener('keydown', reset)
+  window.addEventListener('click', reset, true)
   window.addEventListener('resize', reset)
   document.addEventListener('visibilitychange', reset)
-  // Check the current screen only. Hints never advance the game or intercept input.
+  // Only demonstrate actions. Never choose a card, color or replay for the child.
   const priorities = [
     '[data-demo]',
-    '.puzzle button:enabled',
-    '.ride-marker,.ride-actions .suggested,.drag-handle,.nozzle.active,.cap.active,.ticket.active,.bench .active,.snack.active',
-    '.ride-actions:not(.moving-controls) button:not(.drive-wheel),.service-action,.bench .spare,.snack,.race-setup [aria-label="开始比赛"],.race-result button,.race-pick button,.again,.again-site,.studio-tools [aria-label="去喷漆"],.samples button,.collection button,.station-shop',
-    '#extras .picture-action,nav [data-id="action"],nav [data-id="drive"],.race-controls [aria-label="加速"]',
+    '.ride-marker:not(.seat),.drag-handle,.nozzle.active,.cap.active,.ticket.active,.snack.active',
+    '.bench .active:only-child',
+    '.ride-actions:not(.moving-controls) > button:only-child:not(.drive-wheel),.service-action,.race-controls [aria-label="加速"]',
   ]
   function target() {
     if (!document.getElementById('town')!.hidden) return
     for (const selector of priorities) {
       for (const node of document.querySelectorAll<HTMLElement>(selector)) {
         if (
-          node.matches(':disabled') ||
-          node.closest('[inert]') ||
+          node.matches(':disabled, [data-replay]') ||
+          node.closest('[inert], [hidden]') ||
           !node.getClientRects().length ||
           getComputedStyle(node).visibility === 'hidden'
         )
@@ -132,17 +132,20 @@ export function setupGuidance(say: (message: string) => void) {
     }
   }
   window.setInterval(() => {
-    if (document.hidden || pointers.size || performance.now() - since < 2400)
-      return
+    if (document.hidden || pointers.size) return
     const node = target()
     const step = node?.hasAttribute('data-demo') ? steps.get(node) : undefined
     if (node !== current || config !== step) {
-      if (current || !layer.hidden) reset()
+      reset()
       current = node
       config = step
     }
     const age = performance.now() - since
-    if (!node || age < 3000) return
+    if (!node || age < 5000) return
+    if (age >= 14000) {
+      layer.hidden = true
+      return
+    }
     const { from = node, to, gesture, voice } = step ?? {}
     // Point at the picture without covering the label on tap-only buttons.
     const icon =
@@ -166,18 +169,29 @@ export function setupGuidance(say: (message: string) => void) {
     layer.hidden = false
     layer.style.left = x + 'px'
     layer.style.top = y + 'px'
-    layer.classList.toggle('strong', age >= 12000)
     layer.classList.toggle('drag', length > 12)
     layer.style.setProperty('--gx', dx + 'px')
     layer.style.setProperty('--gy', dy + 'px')
     trail.style.width = length + 'px'
     trail.style.transform = 'rotate(' + Math.atan2(dy, dx) + 'rad)'
-    hand.style.visibility = age < 5000 ? 'hidden' : 'visible'
-    if (
-      age >= 5000 &&
-      !hand.getAnimations().length &&
-      !matchMedia('(prefers-reduced-motion: reduce)').matches
-    ) {
+    hand.style.visibility = age < 10000 ? 'hidden' : 'visible'
+    if (age >= 10000 && !demonstrated) {
+      demonstrated = true
+      if (!window.speechSynthesis?.speaking) {
+        say(
+          voice ??
+            (length > 12
+              ? '跟着小手拖一拖'
+              : gesture === '按住'
+                ? '按住这里'
+                : gesture === 'rotate'
+                  ? '转一转'
+                  : gesture === 'wipe'
+                    ? '擦一擦'
+                    : '点点这里吧'),
+        )
+      }
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
       const end = length > 12 ? 'translate(var(--gx),var(--gy))' : 'scale(.77)'
       const frames: Keyframe[] = [
         { opacity: 0, transform: 'none' },
@@ -215,24 +229,10 @@ export function setupGuidance(say: (message: string) => void) {
       }
       hand.animate(frames, {
         duration: gesture || length > 12 ? 1950 : 1250,
-        iterations: Infinity,
+        iterations: 2,
         easing: 'ease-in-out',
+        fill: 'forwards',
       })
-    }
-    if (age >= 8000 && !spoken) {
-      spoken = true
-      say(
-        voice ??
-          (length > 12
-            ? '跟着小手拖一拖'
-            : gesture === '按住'
-              ? '按住这里'
-              : gesture === 'rotate'
-                ? '转一转'
-                : gesture === 'wipe'
-                  ? '擦一擦'
-                  : '点点这里吧'),
-      )
     }
   }, 300)
 }

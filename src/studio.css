@@ -92,7 +92,7 @@
   background: #ffcf41;
   box-shadow: 0 5px #cd7523;
 }
-.studio-tools button:last-child:not([aria-pressed]) {
+#studio:not(.building-car) .studio-tools button:last-child:not([aria-pressed]) {
   background: #b2f7cf;
 }
 .studio-tools svg {

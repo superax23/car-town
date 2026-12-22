@@ -169,7 +169,7 @@ main:has(#service:not([hidden])) :is(#platform, #effects, #car, nav) {
 }
 .lot button:not(:disabled),
 #service .active {
-  animation: call-attention 1s alternate infinite;
+  animation: call-attention 1s alternate 2;
 }
 @keyframes call-attention {
   to {

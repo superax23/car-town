@@ -96,12 +96,17 @@ export function mineGame(
     item.onclick = run
     return item
   }
+  let misses = 0
   function sort(kind: number) {
     const item = treasures[current()]
     if (!item) return
     if (kind !== item.kind) {
-      say('找一找' + kinds[item.kind] + '，放到这里吧！')
-      choices.children[item.kind].classList.add('suggest')
+      misses++
+      if (misses === 1) say('这是' + item.name + '，看看哪个篮子有一样的图案？')
+      else {
+        say('试试放进' + kinds[item.kind] + '篮子吧')
+        choices.children[item.kind].classList.add('suggest')
+      }
       return
     }
     state.placed++
@@ -192,6 +197,9 @@ export function mineGame(
     }
   }
   function refresh() {
+    misses = 0
+    delete prize.dataset.demo
+    delete start.dataset.demo
     motion = undefined
     lastPose = ''
     cancelDrag()
@@ -271,7 +279,6 @@ export function mineGame(
             '<div>' + images + '</div><span>' + kind + '</span>',
             () => sort(i),
           )
-          if (i === found.kind) bin.classList.add('suggest')
           choices.append(bin)
         }
       } else {
@@ -315,7 +322,6 @@ export function mineGame(
         }
         stone.disabled = state.found.includes(id)
         stone.style.animationDelay = i * 0.16 + 's'
-        if (!stone.disabled) guide(stone, { voice: '点点石头吧' })
         choices.append(stone)
       }
     }
@@ -324,10 +330,10 @@ export function mineGame(
       guide(
         prize,
         sorting
-          ? { to: choices.children[found.kind] as HTMLElement }
+          ? { gesture: '↓', voice: '拖到一样的图案上吧' }
           : { to: bedCenter, voice: '拖到小货车上吧' },
       )
-    else if (ready()) guide(start)
+    else if (ready() && !state.delivered) guide(start)
     speak()
   }
   function frame(dt: number, time: number) {

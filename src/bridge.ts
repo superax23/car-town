@@ -223,7 +223,7 @@ export function setupBridge(
         20.8,
         14.5,
       )
-    } else if (step === 7) guide(action)
+    } else if (step === 7) delete action.dataset.demo
     else
       guide(action, {
         from: () => {

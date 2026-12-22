@@ -72,6 +72,7 @@ const names: Record<string, string> = {
   抬拖臂: 'up',
   开货门: 'open',
   放坡道: 'down',
+  返回: 'back',
   再盖一次: 'repeat',
   左边桥柱: 'down',
   右边桥柱: 'down',
@@ -280,6 +281,7 @@ export function actionArt(label: string) {
     : icon(name)
 }
 export function illustrate(node: HTMLButtonElement, label: string) {
+  node.toggleAttribute('data-replay', names[label] === 'repeat')
   const image = actionArt(label)
   node.classList.toggle('picture-action', !!image)
   node.textContent = label

@@ -127,6 +127,7 @@ export function setupService(
     tone(530)
     tone(680, 0.2, 0.12)
     tone(880, 0.3, 0.26)
+    delete action.dataset.demo
     illustrate(action, '再玩一次')
     action.setAttribute('aria-label', '再玩一次')
     action.hidden = false
@@ -160,10 +161,12 @@ export function setupService(
     const vacant = [1, 4, 5]
     const large = [1, 3, 6, 7, 9, 10, 11, 12, 13, 14, 15, 16].includes(id)
     const matching = vacant[Math.floor(Math.random() * vacant.length)]
+    let misses = 0
     let variant = 0
     function chooseVariant(index: number) {
       variant = index
-      guide(car, { to: bays[matching], voice: '开到空车位' })
+      misses = 0
+      guide(car, { voice: '把车拖到合适的空车位吧' })
       Array.from(variants.children).forEach((cell, i) =>
         cell.setAttribute('aria-pressed', String(i === index)),
       )
@@ -281,6 +284,10 @@ export function setupService(
       if (phase !== 'choose' || bays[i].disabled) return
       if (variant !== 0 && i !== matching) {
         move(50, 50)
+        if (++misses < 2) {
+          say(variant === 1 ? '看看车身的颜色' : '看看车位里的大小图案')
+          return
+        }
         bays[matching].classList.add('suggested')
         say('再试试这个亮起来的车位吧！')
         return

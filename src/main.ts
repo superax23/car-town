@@ -84,6 +84,7 @@ sound.onclick = () => {
     audio = undefined
   } else tone(650)
   updateSound()
+  games.soundChanged()
 }
 full.hidden = !document.fullscreenEnabled
 full.innerHTML = icon('full')
@@ -167,6 +168,7 @@ function remember(label: string, restore: () => void) {
   historyStack.push({ label, restore })
 }
 function goBack() {
+  window.speechSynthesis?.cancel()
   const page = historyStack.pop()
   if (page) page.restore()
   else showTown()
@@ -523,8 +525,13 @@ function switchMode(next: Mode, stop?: Destination, resume?: () => void) {
       next === 'clean'
         ? '洗干净啦！'
         : '到' + trip.name + '啦！　⭐ ' + collected
-    say(next === 'clean' ? '好干净呀！出发吧！' : '到' + trip.name + '啦！')
+    say(
+      next === 'clean'
+        ? '小汽车洗干净啦！家里的玩具车也干净吗？'
+        : '到' + trip.name + '啦！',
+    )
     ;[523, 659, 784, 1047].forEach((pitch, i) => tone(pitch, 0.25, i * 0.1))
+    button('back', '返回', goBack)
     button('wash', '再洗一次', () => {
       if (next === 'arrived') {
         remember('回公路旅行', () => switchMode('drive'))

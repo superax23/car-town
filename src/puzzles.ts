@@ -61,11 +61,10 @@ export function puzzle(
     if (fossil) {
       board.innerHTML = bones.map((_, i) => bone(i)).join('')
       let step = 0
+      let misses = 0
       function request() {
+        misses = 0
         board.children[step].classList.add('wanted')
-        guide(tools.children[[2, 0, 3, 1].indexOf(step)] as HTMLElement, {
-          to: board.children[step] as HTMLElement,
-        })
         say('找到' + bones[step][0] + '，拼上去吧！')
       }
       for (const i of [2, 0, 3, 1]) {
@@ -75,6 +74,7 @@ export function puzzle(
         const add = () => {
           if (step !== i) {
             say('找一找' + bones[step][0])
+            if (++misses < 2) return
             tools.children[[2, 0, 3, 1].indexOf(step)].classList.add('active')
             return
           }

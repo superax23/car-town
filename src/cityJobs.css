@@ -82,7 +82,7 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   #transit .drop-goal {
-    animation: goal-hint 0.85s 3s ease-in-out infinite alternate;
+    animation: goal-hint 0.85s 3s ease-in-out 2 alternate;
   }
   @keyframes goal-hint {
     to {

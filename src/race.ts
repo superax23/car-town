@@ -54,7 +54,7 @@ export function racing(
   function button(label: string, content: string, click: () => void) {
     const element = document.createElement('button')
     element.setAttribute('aria-label', label)
-    if (['开始比赛', '再跑一次', '换赛道'].includes(label))
+    if (['开始比赛', '再跑一次', '换赛道', '返回'].includes(label))
       illustrate(element, label)
     else element.innerHTML = content
     element.onclick = click
@@ -316,6 +316,7 @@ export function racing(
       (kart ? ' · ⭐ ' + stars : '') +
       '</strong><div></div></div>'
     ui.querySelector('.race-result div')!.append(
+      button('返回', '返回', setup),
       button('再跑一次', '再跑一次', start),
       button('换赛道', '换赛道', () => picker('选择赛道')),
     )

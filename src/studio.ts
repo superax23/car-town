@@ -1,4 +1,4 @@
-import { guide, celebrate } from './guidance'
+import { celebrate } from './guidance'
 import { enableDragging } from './drag'
 import {
   colorKey,
@@ -98,10 +98,12 @@ export function setupStudio(
         parts[(step + 3) % parts.length],
       ]
       options.splice(step % 3, 0, part)
+      let misses = 0
       for (const option of options) {
-        const item = choice(tools, option, picture(option) + option, () => {
+        choice(tools, option, picture(option) + option, () => {
           if (option !== part) {
             say('试试看，找一找' + part + '。')
+            if (++misses < 2) return
             tools
               .querySelector('[aria-label="' + part + '"]')!
               .classList.add('suggest')
@@ -117,7 +119,6 @@ export function setupStudio(
           say('汽车装好了！给它喷上喜欢的颜色吧。')
           finishAssembly()
         })
-        if (option === part) guide(item, { to: mount, voice: '装到车上吧' })
       }
     }
     next()

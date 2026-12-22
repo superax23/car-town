@@ -295,18 +295,16 @@ export function startHarbor(
   }
   function readyHook(carry: boolean) {
     transition(carry ? 'load' : 'grab')
-    cue.hidden = false
     cue.textContent = '↓'
     cue.setAttribute('aria-hidden', 'true')
-    cue.classList.toggle('delayed', carry && mode === 1)
+    cue.hidden = carry && mode === 1
     instruction(
       carry
         ? mode === 1
-          ? '送到' + names[order[index]] + '船位'
+          ? '找找和货物颜色一样的船位'
           : '拖到船上的空位'
         : '拖下吊钩，吊起货物',
     )
-    const helper = button(carry ? '放到船上' : '挂上吊钩', assist)
     function screen(x: number, y: number): [number, number] {
       const point = new T.Vector3(x, y, 0).project(camera)
       return [
@@ -314,6 +312,20 @@ export function startHarbor(
         ((1 - point.y) * innerHeight) / 2,
       ]
     }
+    if (carry && mode === 1) {
+      // Keep tap and drag equivalent. Neither reveals the matching slot.
+      names.forEach((name, i) => {
+        const slot = button(name + '船位', () => {
+          if (i === targetSlot()) drop(i)
+          else instruction('找找' + names[order[index]] + '船位')
+        })
+        slot.classList.add('dock-color')
+        slot.style.setProperty('--cargo', '#' + colors[i].toString(16))
+        slot.disabled = loaded.has(i)
+      })
+      return
+    }
+    const helper = button(carry ? '放到船上' : '挂上吊钩', assist)
     guide(helper, {
       from: () => screen(hook.position.x, hook.position.y),
       to: () => screen(carry ? slotX(targetSlot()) : pickup, carry ? 2.2 : 3.6),
@@ -375,8 +387,8 @@ export function startHarbor(
                   () => {
                     transition('done')
                     instruction('货船出海啦！')
-                    button('再玩一次', replay)
                     button('回工地', exit)
+                    button('再玩一次', replay)
                   },
                 )
               })

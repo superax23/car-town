@@ -168,8 +168,11 @@
 .race-result b {
   font-size: 14vh;
 }
-.race-result div {
+#race .race-result div {
   display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  max-width: 80vw;
   gap: 2vw;
 }
 #race > i {
