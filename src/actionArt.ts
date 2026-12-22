@@ -80,6 +80,7 @@ const names: Record<string, string> = {
   中间桥面: 'down',
   右桥面: 'down',
   开车过桥: 'logo',
+  升起桥面: 'up',
   小船过桥: 'ship',
   出发: 'start',
   启动出发: 'start',

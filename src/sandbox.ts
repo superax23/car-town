@@ -1,3 +1,4 @@
+import { storage } from './progress'
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import type { createCar } from './car'
@@ -29,7 +30,7 @@ function fresh() {
 type Yard = ReturnType<typeof fresh>
 function restore(): Yard {
   try {
-    const saved = JSON.parse(localStorage.getItem(key) ?? 'null') as Yard
+    const saved = JSON.parse(storage.getItem(key) ?? 'null') as Yard
     if (
       saved &&
       Number.isInteger(saved.soil) &&
@@ -215,7 +216,7 @@ export function sandbox(
     if (history.length > 40) history.shift()
   }
   function save() {
-    localStorage.setItem(key, JSON.stringify(state))
+    storage.setItem(key, JSON.stringify(state))
     update()
   }
   function apply(index: number) {

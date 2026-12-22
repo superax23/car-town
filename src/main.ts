@@ -1,3 +1,4 @@
+import { storage, seeVehicle } from './progress'
 import { setupTransit } from './transit'
 import { racing } from './race'
 import { journey } from './journey'
@@ -33,7 +34,7 @@ const tool = document.querySelector<HTMLElement>('#tool')!
 document.querySelector('#logo')!.innerHTML = icon('logo')
 
 let audio: AudioContext | undefined
-let muted = localStorage.getItem('muted') === 'yes'
+let muted = storage.getItem('muted') === 'yes'
 function updateSound() {
   sound.innerHTML = icon(muted ? 'mute' : 'sound')
   sound.setAttribute('aria-label', muted ? '打开声音' : '关闭声音')
@@ -77,7 +78,7 @@ function tone(hz: number, duration = 0.12, delay = 0) {
 }
 sound.onclick = () => {
   muted = !muted
-  localStorage.setItem('muted', muted ? 'yes' : 'no')
+  storage.setItem('muted', muted ? 'yes' : 'no')
   if (muted) {
     window.speechSynthesis?.cancel()
     void audio?.close()
@@ -137,9 +138,7 @@ let startAngle = 0
 let dragged = false
 let lastPop = 0
 let washTarget: [number, number] = [0, 0]
-let selected = fleet.findIndex(
-  (v) => v.name === localStorage.getItem('vehicle'),
-)
+let selected = fleet.findIndex((v) => v.name === storage.getItem('vehicle'))
 if (selected < 0) selected = 0
 const panel = document.querySelector<HTMLElement>('#games')!
 const extras = document.querySelector<HTMLElement>('#extras')!
@@ -160,7 +159,7 @@ function selectVehicle(id: number) {
     'aria-label',
     fleet[id].name + '，拖动旋转，点车灯开灯，点车身按喇叭',
   )
-  localStorage.setItem('vehicle', fleet[id].name)
+  storage.setItem('vehicle', fleet[id].name)
 }
 // Only user-initiated page changes belong in history, not rounds or wash steps.
 const historyStack: { label: string; restore: () => void }[] = []
@@ -237,6 +236,7 @@ const games = setupGames(
     games.close()
     if (historyStack.at(-1)?.restore === returnToGarage) historyStack.pop()
     else remember('回选车', () => games.open('garage'))
+    seeVehicle(id)
     selectVehicle(id)
     switchMode('play')
     if (english) say(fleet[id].english, 'en-US')

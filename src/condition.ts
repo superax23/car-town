@@ -1,3 +1,4 @@
+import { storage } from './progress'
 import { actionArt } from './actionArt'
 export const measures = {
   fuel: '油量',
@@ -7,13 +8,13 @@ export const measures = {
 }
 export type Measure = keyof typeof measures
 export function levelOf(id: number, key: Measure) {
-  const saved = localStorage.getItem(`town-${id}-${key}`)
+  const saved = storage.getItem(`town-${id}-${key}`)
   if (saved !== null && Number.isFinite(+saved))
     return Math.max(0, Math.min(100, +saved))
   return { fuel: 36, charge: 24, wash: 75, tire: 85 }[key]
 }
 export function setLevel(id: number, key: Measure, value: number) {
-  localStorage.setItem(
+  storage.setItem(
     `town-${id}-${key}`,
     String(Math.max(0, Math.min(100, Math.round(value)))),
   )

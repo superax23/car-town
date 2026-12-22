@@ -1,3 +1,4 @@
+import { storage, practice, seeVehicle } from './progress'
 import { illustrate } from './actionArt'
 import { guide, celebrate } from './guidance'
 import { enableDragging } from './drag'
@@ -15,9 +16,9 @@ export function setupGames(
   playSound: (id: number) => void,
 ) {
   const screen = document.querySelector<HTMLElement>('#games')!
-  let english = localStorage.getItem('vehicleLanguage') === 'en'
+  let english = storage.getItem('vehicleLanguage') === 'en'
   let page = garages.findIndex((group) =>
-    group.ids.some((id) => fleet[id].name === localStorage.getItem('vehicle')),
+    group.ids.some((id) => fleet[id].name === storage.getItem('vehicle')),
   )
   if (page < 0) page = 0
   let timer = 0
@@ -89,6 +90,9 @@ export function setupGames(
   function round() {
     const match = task === 'match'
     const answer = targets[index]
+    seeVehicle(answer)
+    let visualUsed = false
+    const skill = task + ':' + rule + ':' + answer
     const name = fleet[answer].name
     const word = english ? fleet[answer].english : name
     const sound = !match && rule === 1
@@ -150,10 +154,15 @@ export function setupGames(
       // Muting mid-round must not leave a silent question mark.
       updateListening = () => {
         const visual = muted() || (!sound && !window.speechSynthesis)
+        visualUsed ||= visual
         image.hidden = !visual
         message.textContent = visual ? '看看影子，找一找' : prompt
         if (visual) delete clue.dataset.demo
-        else guide(clue, { voice: '点问号，再听一次吧' })
+        else
+          guide(clue, {
+            skill,
+            voice: '点问号，再听一次吧',
+          })
       }
       updateListening()
     }
@@ -206,6 +215,7 @@ export function setupGames(
         return
       }
       solved = true
+      practice(skill, visualUsed ? 'visual' : misses ? 'help' : 'solo')
       updateListening = undefined
       delete clue.dataset.demo
       celebrate(clue)
@@ -268,7 +278,7 @@ export function setupGames(
         english ? '中文' : 'English',
         () => {
           english = !english
-          localStorage.setItem('vehicleLanguage', english ? 'en' : 'zh')
+          storage.setItem('vehicleLanguage', english ? 'en' : 'zh')
           open('garage')
         },
         'language',

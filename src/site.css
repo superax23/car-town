@@ -320,15 +320,17 @@ main:has(#site:not([hidden])) :is(#platform, nav, #extras, #effects) {
   translate: -50% -50%;
   border: 3px dashed white;
   border-radius: 10px;
-  box-shadow: 0 0 0 2px #117865, inset 0 0 0 2px #117865;
+  box-shadow:
+    0 0 0 2px #117865,
+    inset 0 0 0 2px #117865;
   background: #6effb64a;
   pointer-events: none;
 }
 .house-piece {
   position: absolute;
-  right: 10%;
-  top: 37%;
-  width: clamp(56px, 15vmin, 96px);
+  right: 4%;
+  top: calc(33% + var(--piece) * 17vmin);
+  width: clamp(44px, 14vmin, 88px);
   border: 3px solid white;
   background: #fff5cf;
   box-shadow: 0 5px #dd9831;
@@ -340,4 +342,10 @@ main:has(#site:not([hidden])) :is(#platform, nav, #extras, #effects) {
 .house-piece svg {
   display: block;
   pointer-events: none;
+}
+
+main:has(#site.evening:not([hidden])) #world {
+  background:
+    radial-gradient(circle at 79% 34%, #fff7c3 0 3vmin, transparent 3.2vmin),
+    linear-gradient(#273972, #9779b4 42%, #ffc598 56%, #967b88 56%, #645376);
 }

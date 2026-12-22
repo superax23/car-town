@@ -1,5 +1,6 @@
+import { saveBridge, seeVehicle } from './progress'
 import { placement } from './placement'
-import { guide } from './guidance'
+import { guide, completeAction, retryAction } from './guidance'
 import { illustrate } from './actionArt'
 import { setHeader } from './header'
 import * as THREE from 'three'
@@ -180,9 +181,11 @@ export function setupBridge(
   }
   switchStyle(0)
   styleButton.onclick = () => {
-    if (running) return
+    if (running || pointer) return
     switchStyle((style + 1) % 3)
-    say(bridges[style])
+    if (step === 7) saveBridge(style)
+    if (step === 5) refresh()
+    else say(bridges[style])
   }
   const cable = block(scene, '#36435c', 0, 0, 0, 0.055, 1, 0.055)
   const boat = new THREE.Group()
@@ -198,15 +201,17 @@ export function setupBridge(
   let running = false
   let pointer: PointerEvent | undefined
   let message = ''
+  const lifting = () => step === 5 && style === 0
   function refresh() {
     progress = 0
     running = false
     pointer = undefined
     action.disabled = false
     const vehicle = step < 5 ? 7 : driver
+    seeVehicle(vehicle)
     car.select(vehicle)
     car.paint.color.set(palette[paintIndex(vehicle)])
-    illustrate(action, steps[step])
+    illustrate(action, lifting() ? '升起桥面' : steps[step])
     title.textContent = step === 7 ? '大桥通车啦！' : ''
     stars.textContent = '★'.repeat(step) + '☆'.repeat(7 - step)
     area.disabled = step === 7
@@ -222,22 +227,26 @@ export function setupBridge(
         3.1,
         20.8,
         14.5,
+        step < 2 ? 'bridge:pillar' : 'bridge:deck',
       )
     } else if (step === 7) delete action.dataset.demo
     else
       guide(action, {
+        skill: lifting() ? 'bridge:lift' : 'bridge:' + step,
         from: () => {
           const scale = Math.min(innerWidth / 20.8, innerHeight / 14.5)
           const offset = step === 5 ? 0 : 7
           return [innerWidth / 2 + offset * scale, innerHeight * 0.655 - scale]
         },
-        gesture: step === 6 ? '←' : '↓',
+        gesture: lifting() ? '↑' : step === 6 ? '←' : '↓',
       })
     message =
       step < 5
         ? '拖到绿框里，放好' + steps[step] + '。'
         : step === 5
-          ? '让小船从桥下穿过去吧！'
+          ? lifting()
+            ? '向上抬起桥面，让小船通过吧！'
+            : '让小船从桥下穿过去吧！'
           : step === 6
             ? '开着你的车，试试新桥吧！'
             : '大桥通车啦！'
@@ -250,6 +259,7 @@ export function setupBridge(
       refresh()
       return
     }
+    completeAction(action)
     landing.hide(true)
     running = true
     action.disabled = true
@@ -277,6 +287,14 @@ export function setupBridge(
       )
       return
     }
+    if (lifting()) {
+      const rise = 2.3 * Math.min(innerWidth / 20.8, innerHeight / 14.5)
+      progress = Math.max(
+        0,
+        Math.min(0.3, (0.3 * (pointer.clientY - e.clientY)) / rise),
+      )
+      return
+    }
     const delta =
       step === 6 ? pointer.clientX - e.clientX : e.clientY - pointer.clientY
     progress = Math.min(
@@ -289,9 +307,10 @@ export function setupBridge(
       const tap =
         Math.hypot(e.clientX - pointer.clientX, e.clientY - pointer.clientY) < 9
       pointer = undefined
-      if (tap || progress >= 0.45) advance()
+      if (tap || progress >= (lifting() ? 0.13 : 0.45)) advance()
       else {
         progress = 0
+        retryAction(action)
         say(message)
       }
     }
@@ -323,19 +342,24 @@ export function setupBridge(
       progress += dt / (step < 5 ? 1.38 : 3.1)
       if (progress >= 1) {
         step++
+        if (step === 7) saveBridge(style)
         tone(580, 0.15)
         tone(850, 0.24, 0.13)
         refresh()
       }
     }
-    const t = progress * progress * (3 - 2 * progress)
+    const travel = lifting()
+      ? THREE.MathUtils.smoothstep(progress, 0.3, 0.8)
+      : progress
+    const t = travel * travel * (3 - 2 * travel)
     const drop = 3.1 * (1 - t)
     parts.forEach((piece, i) => {
       piece.visible = i <= step
       piece.position.x = anchors[i] + (i === step ? swing * (1 - t) : 0)
       piece.position.y = i === step ? drop : 0
       if (step === 5 && i === 3 && style === 0)
-        piece.position.y = 2.3 * Math.sin(Math.PI * t)
+        piece.position.y =
+          2.3 * Math.min(1, progress / 0.3, (1 - progress) / 0.2)
     })
     waves.forEach(
       (wave, i) =>

@@ -1,6 +1,7 @@
+import { saveRoad, seeVehicle } from './progress'
 import { placement } from './placement'
 import { enableDragging } from './drag'
-import { guide } from './guidance'
+import { guide, completeAction, retryAction } from './guidance'
 import { illustrate, actionArt } from './actionArt'
 import { puzzle } from './puzzles'
 import { setHeader } from './header'
@@ -70,17 +71,38 @@ export function setupSite(
   const hint = ui.querySelector<HTMLElement>('.guide')!
   const playfield = ui.querySelector<HTMLButtonElement>('.work-area')!
   const landing = placement(ui)
-  const decor = document.createElement('button')
-  decor.className = 'house-piece'
-  decor.hidden = true
-  ui.append(decor)
   const decorations = [
     '<rect x="12" y="4" width="32" height="48" rx="3" fill="#238bda"/><path fill="#aaf6ff" d="M18 10h20v14H18z"/><circle fill="#ffcb31" cx="36" cy="34" r="4"/>',
     '<rect x="4" y="5" width="48" height="46" rx="5" fill="#70deff"/><path d="M28 6v44M5 28h46" stroke="white" stroke-width="5"/>',
     '<path d="M28 26v26M28 48Q8 49 7 35Q22 34 28 48Q32 33 49 34Q47 49 28 48" fill="#67d550" stroke="#26944e"/><path d="M28 9a9 9 0 1 1 9 9a9 9 0 1 1-9 9a9 9 0 1 1-9-9a9 9 0 1 1 9-9" fill="#ff6573"/><circle cx="28" cy="18" r="7" fill="#ffdc49"/>',
   ]
-  decor.onclick = start
-  enableDragging(decor, landing.slot, start)
+  const pieces = decorations.map((art, i) => {
+    const button = document.createElement('button')
+    button.className = 'house-piece'
+    button.hidden = true
+    button.setAttribute('aria-label', finishes[i])
+    button.innerHTML = `<svg viewBox="0 0 56 56" stroke="#21466b" stroke-width="2">${art}</svg>`
+    ui.append(button)
+    function choose() {
+      if (!world || moving || gesture || button.hidden) return
+      const order = world.house.order
+      const current = step()
+      const at = order.indexOf(i)
+      if (at <= current) return
+      order[at] = order[current]
+      order[current] = i
+      refresh()
+    }
+    button.addEventListener('pointerdown', (e) => {
+      if (e.isPrimary) choose()
+    })
+    button.onclick = () => {
+      choose()
+      start()
+    }
+    enableDragging(button, landing.slot, start)
+    return button
+  })
   const panel = ui.querySelector<HTMLElement>('.machine-controls')!
   const houseTools = ui.querySelector<HTMLElement>('.house-tools')!
   let building = false
@@ -102,6 +124,8 @@ export function setupSite(
         world.house.repaint(i)
         button.style.setProperty('--paint', world.house.colors[i])
       }
+      ui.classList.toggle('evening', world.house.lit)
+      if (progress === finish) world.house.save()
       tone(440 + 90 * i, 0.2)
       lastDraw = ''
     }
@@ -157,6 +181,9 @@ export function setupSite(
   fossil.onclick = () => puzzle(true, say, tone, mineHeader)
   again.onclick = () => {
     progress = 0
+    if (building)
+      houseTools.querySelector('button:last-child')!.textContent =
+        world!.house.reset() + ' ↻'
     refresh()
   }
   function refresh() {
@@ -174,9 +201,10 @@ export function setupSite(
     repair.hidden = free || building
     illustrate(again, building ? '再盖一次' : '再修一次')
     houseTools.hidden = !building
+    const windowReady = 16 + world!.house.order.indexOf(1)
     houseTools.querySelectorAll('button').forEach((button, i) => {
-      button.hidden = i === 3 ? progress < 17 : false
-      button.disabled = progress < [9, 12, 15, 17, 0][i]
+      button.hidden = i === 3 && progress < windowReady
+      button.disabled = progress < [9, 12, 15, windowReady, 0][i]
       if (i < 3) button.style.setProperty('--paint', world!.house.colors[i])
     })
     const positions = [
@@ -204,9 +232,16 @@ export function setupSite(
         ? buildingSteps[index][0]
         : driver
       : (task?.id ?? driver)
+    const piece = world!.house.order[step()]
+    const skill =
+      (building ? 'house:' : 'road:') +
+      index +
+      (index === 5 ? ':' + (building ? piece : step()) : '')
+    if (!free && !done && (!building || index < 5)) seeVehicle(actor)
     car.select(actor)
     car.paint.color.set(palette[paintIndex(actor)])
     ui.classList.toggle('finished', done)
+    ui.classList.toggle('evening', building && world!.house.lit)
     again.hidden = !done
     if (done) {
       for (let i = 0; i < 30; i++) {
@@ -242,7 +277,7 @@ export function setupSite(
         : '试车啦！'
     if (building) {
       const phase = buildingSteps[index]
-      label = index === 5 ? finishes[step()] : (phase?.[1] ?? '新家落成')
+      label = index === 5 ? finishes[piece] : (phase?.[1] ?? '新家落成')
       message = done
         ? '新家盖好啦！试试换个颜色，点亮窗户吧！'
         : index === 5
@@ -258,7 +293,7 @@ export function setupSite(
         index === 0 ? 'up' : index === 5 ? 'left' : 'right'
     }
     landing.hide()
-    decor.hidden = true
+    for (const button of pieces) button.hidden = true
     if (building && (index === 3 || index === 4)) {
       const wall = index === 3
       message = wall ? '把墙板拖到绿框里吧' : '把屋顶拖到绿框里吧'
@@ -272,27 +307,32 @@ export function setupSite(
         0.6,
         15.7,
         12.8,
+        skill,
       )
     } else if (building && index === 5) {
-      decor.hidden = false
-      decor.setAttribute(
-        'aria-label',
-        '拖动' + ['大门', '窗户', '花草'][step()],
-      )
-      decor.innerHTML = `<svg viewBox="0 0 56 56" stroke="#21466b" stroke-width="2">${decorations[step()]}</svg>`
-      message = ['把门拖到房子中间', '把窗户拖到墙上', '把花种到门前吧'][step()]
+      pieces.forEach((button, i) => {
+        button.hidden = world!.house.order.indexOf(i) < step()
+        button.style.setProperty('--piece', String(i))
+      })
+      message = ['把门拖到房子中间', '把窗户拖到墙上', '把花种到门前吧'][piece]
       landing.show(
         action,
         -1.9,
-        [0.8, 1.1, -0.2][step()],
-        [1.5, 4.6, 5.5][step()],
-        [2, 1.3, 1][step()],
+        [0.8, 1.1, -0.2][piece],
+        [1.5, 4.6, 5.5][piece],
+        [2, 1.3, 1][piece],
         0,
         0,
         15.7,
         9.4,
+        skill,
       )
-      guide(action, { from: decor, to: landing.slot, voice: message })
+      guide(action, {
+        skill,
+        from: pieces[piece],
+        to: landing.slot,
+        voice: message,
+      })
     }
     const gesture =
       index === (building ? 2 : 3)
@@ -306,6 +346,7 @@ export function setupSite(
               : '←'
     if (!done && !free && landing.slot.hidden)
       guide(action, {
+        skill,
         from: () => [
           (parseFloat(hint.style.left) * innerWidth) / 100,
           (parseFloat(hint.style.top) * innerHeight) / 100,
@@ -325,16 +366,19 @@ export function setupSite(
         innerHeight * 0.59,
       ]
       guide(action, {
+        skill,
         from: () => roadPoint(5.32 - step() * 3.45),
         to: () => roadPoint(-5),
         voice: '按住车，一直往左拖吧',
       })
     }
-    action.innerHTML =
-      (index === 6 ? icon('drive') : actionArt(gestureArt)) +
-      '<span>' +
-      label +
-      '</span>'
+    const picture =
+      building && index === 5
+        ? pieces[piece].innerHTML
+        : index === 6
+          ? icon('drive')
+          : actionArt(gestureArt)
+    action.innerHTML = picture + '<span>' + label + '</span>'
     playfield.setAttribute(
       'aria-label',
       building && done ? '点亮小屋' : label + '操作区',
@@ -359,6 +403,7 @@ export function setupSite(
     lastDraw = ''
   }
   function open(selected: number, stop?: Destination) {
+    ui.classList.remove('evening')
     freeIndex = undefined
     ui.classList.toggle('road', stop === 'road')
     driver = selected
@@ -403,6 +448,7 @@ export function setupSite(
       mine.close()
       mineUI.hidden = true
     }
+    landing.hide()
     bridge.close()
     if (world) world.root.visible = false
     ui.hidden = true
@@ -422,8 +468,9 @@ export function setupSite(
     if (building && job() >= 5) tone(620)
     else
       effect(building ? buildingSteps[job()][0] : (jobs[job()]?.id ?? driver))
+    completeAction(action)
     landing.hide(true)
-    decor.hidden = true
+    for (const button of pieces) button.hidden = true
     moving = true
     action.disabled = true
   }
@@ -456,6 +503,7 @@ export function setupSite(
         Math.max(step(), dragStartStep + distanceInTiles),
       )
       while (count >= step() + 1) {
+        completeAction(action)
         progress++
         tone(530 + step() * 115, 0.15)
         refresh()
@@ -504,7 +552,7 @@ export function setupSite(
     }
     if (e.type === 'pointercancel' || (distance > 9 && part < 0.33)) {
       part = 0
-      idle = 2.8
+      if (e.type === 'pointerup') retryAction(action)
       return
     }
     start()
@@ -556,8 +604,13 @@ export function setupSite(
       if (part >= 1) {
         progress++
         part = 0
-        moving = false
-        action.disabled = false
+        // One continuous test drive collects all three stars.
+        moving = !building && job() === jobs.length && step() !== 0
+        action.disabled = moving
+        if (progress === finish) {
+          if (building) world.house.save()
+          else saveRoad()
+        }
         tone(530 + step() * 115, 0.21)
         if (!step()) {
           tone(785, 0.24, 0.11)
@@ -566,10 +619,7 @@ export function setupSite(
         refresh()
       }
     }
-    ui.classList.toggle(
-      'hint',
-      progress < finish && idle > 5 && idle < 8 && !moving && !gesture,
-    )
+
     const pose = [
       progress,
       part,

@@ -1,3 +1,9 @@
+import {
+  completedBridge,
+  completedHouse,
+  roadOpen,
+  type House,
+} from './progress'
 import { setHeader, townHeader } from './header'
 import { icon } from './icons'
 import './town.css'
@@ -73,7 +79,68 @@ const gem =
   '<path d="M37 39 49 23H81L93 39 65 70Z" fill="#8a55ec"/><path fill="#d6baff" d="M37 39 49 23 55 39 65 23 75 39 81 23 93 39Z"/><path fill="#bc8bff" d="M55 39H75L65 70Z"/>'
 const car =
   '<g stroke="#274461" stroke-width="3"><path fill="#ff6951" d="M35 56 44 37Q47 31 54 31H76Q83 31 86 37L95 56Z"/><path fill="#9beaff" d="M45 53 52 38H78L85 53Z"/><rect x="30" y="49" width="70" height="24" rx="10" fill="#ff6641"/><path d="M39 71v6h9v-6m34 0v6h9v-6" stroke-width="6"/><path d="M57 61q8 9 16 0" fill="none"/></g><g fill="#fff8b4"><circle cx="42" cy="59" r="5"/><circle cx="88" cy="59" r="5"/></g>'
-function landmark(id: Place, color: string) {
+function homeArt(home: House) {
+  const [wall, roof, door] = home.colors
+  const top = [
+    'M7 38L65 3L123 38Z',
+    'M14 38V7H29V19H43V7H57V19H73V7H87V19H101V7H116V38Z',
+    'M8 38L20 11H110L122 38Z',
+  ][home.type]
+  return `<g class="built-house">
+    ${home.lit ? '<circle cx="65" cy="43" r="43" fill="#405588"/><circle cx="96" cy="12" r="10" fill="#fff6b0"/>' : ''}
+    <rect x="21" y="31" width="88" height="44" rx="4" fill="${wall}"/>
+    <path fill="${roof}" d="${top}"/>
+    ${home.type === 2 ? '<path fill="#fff9e6" d="M30 11H46L42 38H20ZM64 11H78L80 38H62ZM94 11H104L116 38H98Z"/>' : ''}
+    <rect x="55" y="46" width="20" height="29" rx="4" fill="${door}"/>
+    <path stroke="#fff" stroke-width="4" fill="${home.lit ? '#ffda46' : '#60ccf8'}" d="M30 44h16v16H30zM84 44h16v16H84z"/>
+    <path d="M22 73H49M81 73H107" stroke="#25a35c" stroke-width="9" stroke-linecap="round"/>
+    <path d="M28 69h2m10 0h2m46 0h2m10 0h2" stroke="#ff7290" stroke-width="7" stroke-linecap="round"/>
+  </g>`
+}
+
+function bridgeArt(style: number) {
+  const rail = [
+    '<path stroke="#ff6647" stroke-width="8" d="M30 71V17H100V71M65 17V42" fill="none"/>',
+    '<path stroke="#945530" stroke-width="7" d="M8 24H122M15 19V69M48 19V69M82 19V69M115 19V69"/>',
+    '<path fill="#818ba9" d="M6 37H124V72H102C102 40 73 40 73 72H57C57 40 28 40 28 72H6Z"/>',
+  ][style]
+  return `<g class="built-bridge"><ellipse fill="#52ccf5" cx="66" cy="65" rx="59" ry="17"/>
+    ${rail}<path stroke="#fff" stroke-width="14" d="M4 43H126"/>
+    <path stroke="#426087" stroke-width="9" d="M4 43H126"/>
+    <path stroke="#fff" stroke-width="2" stroke-dasharray="8" d="M4 43H126"/>
+    <path fill="#ff5243" d="M51 65H79L73 73H57Z"/><rect x="59" y="56" width="12" height="9" fill="white"/></g>`
+}
+
+function openRoad(compact = false) {
+  return `<g class="built-road">
+  <path stroke="#fff" stroke-width="17" d="M6 69H124"/>
+  <path stroke="#455c78" stroke-width="12" d="M6 69H124"/>
+  <path stroke="white" stroke-dasharray="8" stroke-width="2" d="M6 69H124"/>
+  <g transform="${compact ? 'translate(26 21) scale(.68)' : ''}">
+  <path stroke="#374b67" stroke-width="4" d="M90 62V48M115 62V48"/>
+  <rect x="80" y="30" width="45" height="22" rx="4" stroke="white" stroke-width="2" fill="#159985"/>
+  <path fill="#ffdb36" d="M87 34l2 5h5l-4 3 2 5-5-3-4 3 1-5-4-3h5z" id="road-star"/>
+  <use href="#road-star" x="15"/><use href="#road-star" x="30"/>
+</g></g>`
+}
+
+function construction() {
+  const house = completedHouse()
+  const bridge = completedBridge()
+  const road = roadOpen()
+  return {
+    house,
+    bridge,
+    road,
+    built: Boolean(house || road || bridge !== undefined),
+  }
+}
+
+function landmark(
+  id: Place,
+  color: string,
+  projects: ReturnType<typeof construction>,
+) {
   const shop = `<rect x="18" y="22" width="94" height="54" rx="8" fill="#fff3cb"/>
  <rect x="29" y="32" width="72" height="44" rx="5" fill="#71cfeb"/>
  <path d="M8 31 21 9H109L122 31Z" fill="${color}"/>
@@ -140,6 +207,18 @@ function landmark(id: Place, color: string) {
   if (id === 'road')
     scene +=
       '<path fill="#ff6d2b" d="M84 71 98 35H104L119 71Z"/><path stroke="white" stroke-width="6" d="M93 53H109M89 63H113"/><path stroke="#784437" stroke-width="5" d="M80 72H123"/>'
+  const { house, bridge, road, built } = projects
+  if (id === 'house' && house) scene = homeArt(house)
+  if (id === 'bridge' && bridge !== undefined) scene = bridgeArt(bridge)
+  if (id === 'road' && road) scene = openRoad()
+  if (id === 'works' && built) {
+    scene = '<path d="M4 71Q28 21 71 45T126 71Z" fill="#78bf56"/>'
+    if (house)
+      scene += `<g transform="translate(1 2) scale(.62)">${homeArt(house)}</g>`
+    if (bridge !== undefined)
+      scene += `<g transform="translate(71 0) scale(.45)">${bridgeArt(bridge)}</g>`
+    if (road) scene += openRoad(true)
+  }
   return `<svg viewBox="0 0 130 86" aria-hidden="true"><ellipse cx="65" cy="73" rx="63" ry="11" fill="#65994c" opacity=".6"/>${scene}${tree}</svg>`
 }
 export function createTown(
@@ -199,6 +278,7 @@ export function createTown(
     map.classList.toggle('five', entries.length === 5)
     map.replaceChildren()
     drawRoad()
+    const projects = construction()
     for (const [id, name, symbol, color] of entries) {
       const button = document.createElement('button')
       button.dataset.stop = id
@@ -218,12 +298,15 @@ export function createTown(
       const vehicle = vehicles[id]
       const art =
         vehicle !== undefined ? `<img alt="" src="${preview(vehicle)}">` : badge
+      const hideBadge =
+        ['house', 'mine', 'bridge'].includes(id) ||
+        (id === 'road' && projects.road)
+      const truck = id === 'works' && projects.built
+      const overlay = hideBadge
+        ? ''
+        : `<i class="${truck ? 'site-truck' : ''}">${art}</i>`
       button.innerHTML =
-        landmark(id, color) +
-        (['house', 'mine', 'bridge'].includes(id) ? '' : '<i>' + art + '</i>') +
-        '<span>' +
-        name +
-        '</span>'
+        landmark(id, color, projects) + overlay + '<span>' + name + '</span>'
       button.onclick = () => {
         if (
           id === 'cars' ||

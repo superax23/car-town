@@ -1,3 +1,4 @@
+import { storage, saveHouse } from './progress'
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 
@@ -25,7 +26,7 @@ const paints = [
 const paintKey = 'toy-island-home-colors'
 export function createHouse() {
   const root = new THREE.Group()
-  const saved = (localStorage.getItem(paintKey) ?? '').split(',')
+  const saved = (storage.getItem(paintKey) ?? '').split(',')
   const colors = [4, 0, 1].map((fallback, i) =>
     paints.includes(saved[i]) ? saved[i] : paints[fallback],
   )
@@ -36,7 +37,7 @@ export function createHouse() {
     const next = paints[(paints.indexOf(colors[i]) + 1) % paints.length]
     colors[i] = next
     materials[i].color.set(next)
-    localStorage.setItem(paintKey, colors.join(','))
+    storage.setItem(paintKey, colors.join(','))
   }
   function group() {
     const part = new THREE.Group()
@@ -151,7 +152,12 @@ export function createHouse() {
     glass.color.set(lit ? '#ffce48' : '#6ed5ff')
     glass.emissive.set(lit ? '#ff9c34' : '#000000')
   }
+  const order = [0, 1, 2]
+  function save() {
+    saveHouse({ type, lit, colors })
+  }
   function reset() {
+    order.splice(0, 3, 0, 1, 2)
     type = 0
     if (lit) light()
     return types[type]
@@ -176,9 +182,24 @@ export function createHouse() {
       part.position.z = moving ? 1.35 * (1 - t) : 0
     }
     for (const [i, part] of [door, windows, garden].entries()) {
-      part.visible = stage > 5 || (stage === 5 && count > i)
-      part.scale.y = stage === 5 ? Math.max(0.001, Math.min(1, count - i)) : 1
+      const position = order.indexOf(i)
+      part.visible = stage > 5 || (stage === 5 && count > position)
+      part.scale.y =
+        stage === 5 ? Math.max(0.001, Math.min(1, count - position)) : 1
     }
   }
-  return { root, draw, repaint, light, colors, changeType, reset }
+  return {
+    root,
+    order,
+    save,
+    get lit() {
+      return lit
+    },
+    draw,
+    repaint,
+    light,
+    colors,
+    changeType,
+    reset,
+  }
 }

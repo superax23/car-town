@@ -1,3 +1,4 @@
+import { storage } from './progress'
 export const fleet = [
   {
     name: '小汽车',
@@ -146,7 +147,7 @@ export function colorKey(id: number) {
   return id === 0 ? 'color' : 'color-' + id
 }
 export function paintIndex(id: number) {
-  const index = palette.indexOf(localStorage.getItem(colorKey(id)) || '')
+  const index = palette.indexOf(storage.getItem(colorKey(id)) || '')
   return index < 0 ? fleet[id].paint : index
 }
 
@@ -157,11 +158,11 @@ export const finishes = {
 }
 export type Finish = keyof typeof finishes
 export function finishIndex(id: number, part: Finish) {
-  const index = Number(localStorage.getItem(`toy-${id}-${part}`))
+  const index = Number(storage.getItem(`toy-${id}-${part}`))
   return Number.isInteger(index) && index >= 0 && index < finishes[part].length
     ? index
     : 0
 }
 export function saveFinish(id: number, part: Finish, index: number) {
-  localStorage.setItem(`toy-${id}-${part}`, String(index))
+  storage.setItem(`toy-${id}-${part}`, String(index))
 }

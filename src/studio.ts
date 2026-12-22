@@ -1,3 +1,4 @@
+import { storage } from './progress'
 import { celebrate } from './guidance'
 import { enableDragging } from './drag'
 import {
@@ -143,7 +144,7 @@ export function setupStudio(
           label,
           tool === 'badge' ? decals[index] : '',
           () => {
-            if (tool === 'body') localStorage.setItem(colorKey(id), value)
+            if (tool === 'body') storage.setItem(colorKey(id), value)
             else saveFinish(id, tool, index)
             for (const sibling of tray.children)
               sibling.setAttribute('aria-pressed', String(sibling === item))

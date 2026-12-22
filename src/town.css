@@ -141,3 +141,9 @@ main:has(#town:not([hidden])) :is(nav, #extras, #car, #effects, #platform) {
     grid-column: span 2;
   }
 }
+
+#town i.site-truck {
+  top: 39%;
+  left: 14%;
+  width: 33%;
+}

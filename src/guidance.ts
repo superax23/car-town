@@ -1,8 +1,11 @@
 import './guidance.css'
+import { hintDelay, practice } from './progress'
 
 type Point = [number, number]
 type Anchor = Element | (() => Point)
 type Demo = {
+  skill?: string
+  prompted?: boolean
   from?: Anchor
   to?: Anchor
   gesture?: '↑' | '↓' | '→' | '←' | '按住' | 'rotate' | 'wipe'
@@ -12,6 +15,14 @@ const steps = new WeakMap<HTMLElement, Demo>()
 export function guide(node: HTMLElement, demo: Demo = {}) {
   steps.set(node, demo)
   node.dataset.demo = ''
+}
+export function retryAction(node: HTMLElement) {
+  const demo = steps.get(node)
+  if (demo?.skill) guide(node, { ...demo, prompted: true })
+}
+export function completeAction(node: HTMLElement) {
+  const demo = steps.get(node)
+  if (demo?.skill) practice(demo.skill, demo.prompted ? 'help' : 'solo')
 }
 export function celebrate(anchor: Anchor) {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
@@ -69,6 +80,7 @@ export function setupGuidance(say: (message: string) => void) {
   let since = 0,
     demonstrated = false
   const pointers = new Set<number>()
+  let delay = 5000
   function reset() {
     current = undefined
     config = undefined
@@ -139,10 +151,12 @@ export function setupGuidance(say: (message: string) => void) {
       reset()
       current = node
       config = step
+      delay = step?.prompted ? 2500 : step?.skill ? hintDelay(step.skill) : 5000
     }
     const age = performance.now() - since
-    if (!node || age < 5000) return
-    if (age >= 14000) {
+    if (!node || age < delay) return
+    if (step) step.prompted = true
+    if (age >= delay + 9000) {
       layer.hidden = true
       return
     }
@@ -174,8 +188,8 @@ export function setupGuidance(say: (message: string) => void) {
     layer.style.setProperty('--gy', dy + 'px')
     trail.style.width = length + 'px'
     trail.style.transform = 'rotate(' + Math.atan2(dy, dx) + 'rad)'
-    hand.style.visibility = age < 10000 ? 'hidden' : 'visible'
-    if (age >= 10000 && !demonstrated) {
+    hand.style.visibility = age < delay + 5000 ? 'hidden' : 'visible'
+    if (age >= delay + 5000 && !demonstrated) {
       demonstrated = true
       if (!window.speechSynthesis?.speaking) {
         say(

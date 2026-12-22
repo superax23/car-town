@@ -17,6 +17,7 @@ export function placement(parent: HTMLElement) {
     lift: number,
     sceneWidth: number,
     sceneHeight: number,
+    skill: string,
   ) {
     slot.hidden = false
     slot.style.setProperty(
@@ -28,6 +29,7 @@ export function placement(parent: HTMLElement) {
     slot.style.width = `calc(${width} * var(--unit))`
     slot.style.height = `calc(${height} * var(--unit))`
     guide(action, {
+      skill,
       from: () => {
         const rect = slot.getBoundingClientRect()
         const scale = Math.min(
