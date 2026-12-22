@@ -1,3 +1,4 @@
+import { tripResult } from './cityResults'
 import type { DestinationArt } from './destination'
 import { cityDirections } from './cityDirections'
 import * as T from 'three'
@@ -130,6 +131,11 @@ export function cityWorld(
     part(tire, 'ball', cream, 0.1, 0.09, 0.32, 0.1, 0.1, 0.06)
     wheels.push(tire)
   }
+  // Completed jobs change the scenery, never the next route or its controls.
+  const inBloom = !!tripResult('sprinkle')
+  const recycling = !!tripResult('garbage')
+  const clinic = !!tripResult('medic')
+  const safeCrossings = !!tripResult('police')
   const spinning: T.Group[] = []
   const lights: T.Mesh[] = []
   for (let i = 0; i <= stops.length; i++) {
@@ -178,6 +184,18 @@ export function cityWorld(
           0.38,
           1.14,
         ).rotation.x = 0.21
+      if (clinic && k === -1) {
+        part(street, 'round', cream, x, height + 1, -12, 2.35, 2.35, 0.48)
+        part(street, 'box', red, x, height + 1, -11.7, 1.8, 0.54, 0.2)
+        part(street, 'box', red, x, height + 1, -11.7, 0.54, 1.8, 0.2)
+      }
+      if (recycling && k === 1) {
+        for (const [index, tint] of [0x23b887, 0x278bde, orange].entries()) {
+          const binX = x + index * 1.05
+          part(street, 'round', tint, binX, 0.83, -7, 0.88, 1.28, 0.88)
+          part(street, 'round', ink, binX, 1.52, -7, 0.99, 0.17, 1)
+        }
+      }
       tree(x + 4, -7.6)
       if (Math.abs(k) > 1) tree(x, 9)
     }
@@ -197,6 +215,24 @@ export function cityWorld(
           1.23,
           1.42,
         )
+        if (inBloom && n % 2 === 0) {
+          for (let petal = 0; petal < 5; petal++) {
+            const angle = (petal * Math.PI * 2) / 5
+            part(
+              street,
+              'ball',
+              n === 2 ? 0xff6d9c : 0xffbb19,
+              x + n * 0.87 + Math.cos(angle) * 0.31,
+              1.02 + Math.sin(angle) * 0.31,
+              12.76,
+              0.47,
+              0.47,
+              0.24,
+            )
+          }
+          part(street, 'ball', cream, x + n * 0.87, 1.02, 12.9, 0.38, 0.38, 0.2)
+          continue
+        }
         part(
           street,
           'ball',
@@ -307,6 +343,21 @@ export function cityWorld(
     // Crosswalk and signal before each stop.
     for (let n = -4; n <= 4; n++)
       part(street, 'box', cream, origin - 21, 0.02, n * 0.85, 3, 0.025, 0.42)
+    if (safeCrossings) {
+      for (const side of [-1, 1]) {
+        part(
+          street,
+          'box',
+          cream,
+          origin - 21 - side * 2.25,
+          0.03,
+          side * 2.65,
+          0.32,
+          0.025,
+          4.9,
+        )
+      }
+    }
     const signal = group(street, origin - 22, 0, -5.8)
     part(signal, 'wheel', ink, 0, 1.8, 0, 0.19, 3.6, 0.19)
     part(signal, 'round', ink, 0, 4.1, 0, 1.04, 2, 0.55)
@@ -346,7 +397,7 @@ export function cityWorld(
         )
       }
     } else if (name === '幼儿园') {
-      part(street, 'roof', red, origin, 5, -13, 9, 2.3, 9).rotation.y =
+      part(street, 'roof', red, origin, 5.37, -13, 8.3, 2.3, 8.3).rotation.y =
         Math.PI / 4
       part(
         street,
@@ -354,13 +405,13 @@ export function cityWorld(
         cream,
         origin,
         4,
-        -9.65,
+        -8.55,
         1.65,
         0.25,
         1.65,
       ).rotation.x = Math.PI / 2
-      part(street, 'box', ink, origin, 4.25, -9.5, 0.1, 0.5, 0.1)
-      part(street, 'box', ink, origin + 0.2, 4, -9.5, 0.45, 0.1, 0.1)
+      part(street, 'box', ink, origin, 4.25, -8.39, 0.1, 0.5, 0.1)
+      part(street, 'box', ink, origin + 0.2, 4, -8.39, 0.45, 0.1, 0.1)
     }
   }
   const batch = (group: T.Group) =>

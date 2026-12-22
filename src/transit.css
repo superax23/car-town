@@ -112,3 +112,7 @@
     font-size: 16px;
   }
 }
+
+#transit .route-strip > svg.passenger {
+  height: auto;
+}

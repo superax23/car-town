@@ -1,3 +1,4 @@
+import { cityTasks, rescueTasks, tripResult } from './cityResults'
 import {
   completedBridge,
   completedHouse,
@@ -50,8 +51,8 @@ type Place = Destination | District
 const areas: Record<Exclude<District, 'service'>, Destination[]> = {
   cars: ['play', 'paint', 'factory', 'match', 'listen'],
   works: ['road', 'house', 'bridge', 'mine', 'port'],
-  city: ['bus', 'taxi', 'parcel', 'school', 'garbage', 'sprinkle'],
-  rescue: ['fire', 'medic', 'police', 'tow', 'lost'],
+  city: [...cityTasks],
+  rescue: [...rescueTasks],
   trips: ['drive', 'race', 'kart'],
 }
 const vehicles: Partial<Record<Place, number>> = {
@@ -146,7 +147,7 @@ function landmark(
  <path d="M8 31 21 9H109L122 31Z" fill="${color}"/>
  <path d="M36 9H49L44 31H26ZM81 9H94L104 31H86Z" fill="#fff" opacity=".8"/>
  <path d="M9 31H121" stroke="${color}" stroke-width="8" stroke-linecap="round"/>`
-  const tree =
+  let tree =
     '<rect x="8" y="52" width="6" height="20" rx="3" fill="#a06239"/><ellipse cx="11" cy="45" rx="11" ry="18" fill="#239864"/><ellipse cx="9" cy="39" rx="8" ry="12" fill="#77dc50"/>'
   let scene = shop
   if (id === 'works')
@@ -176,6 +177,21 @@ function landmark(
     <path stroke="#207878" stroke-width="4" d="M114 72V36"/>
     <circle cx="114" cy="37" r="11" fill="#238bc1" stroke="white" stroke-width="3"/>
     <rect x="108" y="33" width="12" height="8" rx="2" fill="white"/>`
+  if (id === 'city' && tripResult('sprinkle'))
+    tree += `<path d="M4 73H30" stroke="#219761" stroke-width="10" stroke-linecap="round"/>
+      <g stroke="#fff4ce" stroke-width="2"><circle cx="6" cy="65" r="5" fill="#ff6386"/>
+      <circle cx="16" cy="61" r="6" fill="#ffb41a"/><circle cx="26" cy="65" r="5" fill="#ff6386"/></g>`
+  if (id === 'city' && tripResult('garbage'))
+    scene += `<rect x="102" y="57" width="11" height="18" rx="2" fill="#26b77f"/>
+      <rect x="115" y="57" width="11" height="18" rx="2" fill="#278bde"/>
+      <path d="M101 56h13m0 0h13" stroke="#264667" stroke-width="4"/>`
+  if (id === 'rescue' && tripResult('medic'))
+    scene += `<rect x="24" y="2" width="26" height="26" rx="6" fill="white"/>
+      <path d="M37 6v18M28 15h18" stroke="#e83e51" stroke-width="6"/>`
+  if (id === 'rescue' && tripResult('police'))
+    scene += `<rect x="104" y="41" width="17" height="36" rx="6" fill="#213950"/>
+      <circle cx="112.5" cy="50" r="5" fill="#ff6659"/><circle cx="112.5" cy="59" r="4" fill="#ffcc44"/>
+      <circle cx="112.5" cy="68" r="5" fill="#58dc90"/>`
   if (id === 'house')
     scene =
       '<rect x="25" y="31" width="80" height="44" rx="4" fill="#ffdd82"/><path fill="#ee5246" d="M8 38 65 3 122 38Z"/><rect x="55" y="46" width="20" height="29" rx="4" fill="#9671e9"/><path stroke="#fff" stroke-width="4" fill="#60ccf8" d="M32 44h16v16H32zM82 44h16v16H82z"/>'
@@ -307,6 +323,14 @@ export function createTown(
         : `<i class="${truck ? 'site-truck' : ''}">${art}</i>`
       button.innerHTML =
         landmark(id, color, projects) + overlay + '<span>' + name + '</span>'
+      const outcome = tripResult(id)
+      if (outcome) {
+        const scene = document.createElement('div')
+        scene.className = 'trip-result'
+        scene.innerHTML = outcome.art
+        button.setAttribute('aria-description', outcome.message)
+        button.append(scene)
+      }
       button.onclick = () => {
         if (
           id === 'cars' ||

@@ -147,3 +147,23 @@ main:has(#town:not([hidden])) :is(nav, #extras, #car, #effects, #platform) {
   left: 14%;
   width: 33%;
 }
+
+#town .trip-result {
+  position: absolute;
+  top: 4%;
+  right: 0;
+  width: 34%;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #fff9d8;
+  box-shadow:
+    0 0 0 3px white,
+    0 5px 0 #36507244;
+  pointer-events: none;
+}
+#town .trip-result svg {
+  width: 84%;
+  height: auto;
+}

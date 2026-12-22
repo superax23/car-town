@@ -1,3 +1,5 @@
+import { finishTrip } from './cityResults'
+import { seeVehicle } from './progress'
 import { illustrate } from './actionArt'
 import type { vehicleSound } from './sounds'
 import { startHarbor } from './harbor'
@@ -63,6 +65,8 @@ export function setupTransit(
     const taxi = key === 'taxi',
       school = key === 'school'
     const id = taxi ? 5 : school ? 14 : 6
+    seeVehicle(id)
+    let blueBus = false
     setHeader(
       taxi ? '出租车' : school ? '快乐上学' : '快乐公交',
       '返回上一级',
@@ -375,9 +379,14 @@ export function setupTransit(
                       [
                         [pos.x + 2.25, 0.21, 8.23],
                         [pos.x + 2.25, 0.21, 10.42],
+                        [pos.x + (exited === 1 ? 0.55 : 3.95), 0.21, 10.55],
                       ],
                       () => {
-                        leaving.actor.visible = false
+                        facePoint(
+                          leaving.actor,
+                          teacher!.position.x,
+                          teacher!.position.z,
+                        )
                         service()
                       },
                     )
@@ -450,8 +459,9 @@ export function setupTransit(
             travel(id, false)
             tone(660)
             tone(880, 0.25, 0.18)
-            route.textContent = school ? '到学校啦！' : '乘客都送到啦！'
-            say(route.textContent)
+            const task = taxi ? 'taxi' : school ? 'school' : 'bus'
+            const variant = taxi ? fares.indexOf(destination) : Number(blueBus)
+            say(finishTrip(task, variant, route))
             button('返回', exit)
             button('再玩一次', () => open(key))
           },
@@ -612,6 +622,7 @@ export function setupTransit(
         ['蓝巴士', 0x358deb],
       ] as const) {
         button(name, () => {
+          blueBus = name === '蓝巴士'
           world.paintBus(color)
           ready()
         })

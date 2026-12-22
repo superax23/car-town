@@ -1,3 +1,5 @@
+import { finishTrip } from './cityResults'
+import { seeVehicle } from './progress'
 import { illustrate, actionArt } from './actionArt'
 import { guide, celebrate } from './guidance'
 import type { vehicleSound } from './sounds'
@@ -47,6 +49,8 @@ export function startJob(
   replay: () => void,
 ) {
   const [id, title] = jobs[key]
+  seeVehicle(id)
+  let outcome = 0
   setHeader(title, '返回上一级', exit)
   const world = cityWorld(
     car,
@@ -694,6 +698,7 @@ export function startJob(
     const cat =
       site === 0 &&
       (await choose('公园里发生了什么？', ['小树着火', '小猫被困'])) === 1
+    outcome = cat ? 3 : site
     const engine = await choose('选消防车', ['红色', '橙色'])
     if (paints[0] instanceof T.MeshStandardMaterial)
       paints[0].color.setHex(engine ? 0xff801c : red)
@@ -981,32 +986,29 @@ export function startJob(
     await action('卸货')
     spot.attach(load)
     await move(load, [-4, 1.25, 0], 1.4)
+    await tween(0.75, (t) => {
+      load.position.y = 1.25 - t
+      load.scale.setScalar(1 - t)
+    })
+    load.removeFromParent()
   }
   async function parcel() {
     const colors = [blue, red]
     const names = ['蓝', '红']
-    const first = random(2)
     const boxes = colors.map((color, i) => {
       const box = group(spot, i * 3 - 1.5, 0.94, 3.35)
       part(box, 'round', color, 0, 0, 0, 1.54, 1.46, 1.33)
       part(box, 'box', white, 0, 0, 0, 0.2, 1.48, 1.37)
       return box
     })
+    const first = await choose('先送哪个包裹？', ['蓝包裹', '红包裹'])
+    outcome = first
     const hatch = rearDoor()
     const neighborhoods = random(2)
       ? ['彩虹小区', '海星小区']
       : ['海星小区', '彩虹小区']
     const order = [first, 1 - first]
     for (const choice of order) {
-      while (
-        (await choose(
-          '找出' + names[choice] + '色包裹',
-          ['蓝包裹', '红包裹'],
-          undefined,
-          choice,
-        )) !== choice
-      )
-        tone(420)
       const box = boxes[choice]
       if (choice === first) await hatch(true)
       await drag('装车', box, [choice === first ? -1.52 : 0.1, 2, 0])
@@ -1040,6 +1042,11 @@ export function startJob(
       facePoint(friend, box.position.x, box.position.z)
       await drag('送包裹', box, [friend.position.x + 1.35, 0.94, -3.2])
       facePoint(friend, box.position.x, box.position.z)
+      await tween(0.65, (t) => {
+        friend.position.y = 0.2 + Math.sin(t * Math.PI) * 0.38
+        box.scale.setScalar(1 - 0.36 * t)
+        box.position.x = friend.position.x + 1.35 - 0.65 * t
+      })
       await hatch(false)
     }
   }
@@ -1048,7 +1055,11 @@ export function startJob(
     part(hinge, 'round', blue, 0, -0.85, 0, 0.13, 1.7, 2.28)
     part(hinge, 'round', ice, -0.1, -0.55, 0, 0.12, 0.78, 1.95)
     part(hinge, 'round', white, -0.15, -1.28, 0, 0.13, 0.12, 0.55)
-    return async (open: boolean) => {
+    return async (open: boolean, automatic = false) => {
+      if (automatic) {
+        await tween(0.8, (t) => (hinge.rotation.z = -1.63 * (1 - t)))
+        return
+      }
       await operate(
         open ? '打开后门' : '关好后门',
         open ? '↑' : '↓',
@@ -1061,6 +1072,7 @@ export function startJob(
   async function rescue() {
     const medic = key === 'medic'
     const kind = random(4)
+    outcome = kind
     const name = riders[kind]
     if (!medic) {
       wanted = document.createElement('span')
@@ -1215,6 +1227,7 @@ export function startJob(
       facePoint(helper, friend.position.x, friend.position.z)
     })
     facePoint(friend, helper.position.x, helper.position.z)
+    await hatch(false, true)
     await tween(
       1,
       (t) =>
@@ -1284,6 +1297,7 @@ export function startJob(
     const lesson =
       (await choose('今天玩什么？', ['指挥交通', '交通小课堂'])) === 1
     world.traffic.forEach((a) => (a.visible = false))
+    outcome = Number(lesson)
     view.overhead = true
     view.width = 22
     for (let round = 0; round < (lesson ? 1 : 2); round++) {
@@ -1467,8 +1481,16 @@ export function startJob(
       await move(child, [0, 0.2, 3])
       facePoint(child, 0, 0)
       await drive('停车场')
+      // A separate forecourt covers the through-road markings under the bays.
+      view.width = 18
+      view.offset = 0
+      part(spot, 'box', 0x55748c, 0, 0.026, -3.8, 21, 0.05, 10.9)
+      for (const side of [-1, 1]) {
+        part(spot, 'round', 0x499963, side * 7.1, 0.34, -4, 1.2, 0.6, 6)
+        part(spot, 'round', 0x86d755, side * 7.1, 0.71, -4, 1.1, 0.35, 5.9)
+      }
       const bays = [-4, 0, 4].map((x) => {
-        const bay = group(spot, x, 0.05, -3.72)
+        const bay = group(spot, x, 0.09, -3.72)
         for (const side of [-1, 1])
           part(bay, 'box', white, side * 1.78, 0, 0, 0.15, 0.06, 5.4)
         part(bay, 'box', white, 0, 0, -2.7, 3.6, 0.06, 0.15)
@@ -1491,6 +1513,7 @@ export function startJob(
       await tween(1.8, (t) => {
         vehicle.position.z = spot.position.z + bays[vacant].position.z * t
         vehicle.position.x = spot.position.x + bays[vacant].position.x * t
+        view.offset = -bays[vacant].position.x * t
         truck.model.rotation.y = (Math.PI / 2) * (1 + t)
       })
       await action('熄火', '车停好了，关掉发动机')
@@ -1511,7 +1534,7 @@ export function startJob(
     if (!active) return
     travel(id, false)
     clear()
-    prompt(title + '完成啦！')
+    say(finishTrip(key, outcome, label))
     ;[523, 659, 784, 1047].forEach((hz, i) => tone(hz, 0.2, i * 0.13))
     button('返回', exit)
     button('再玩一次', replay)
