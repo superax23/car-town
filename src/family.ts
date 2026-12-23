@@ -14,49 +14,103 @@ import {
 } from './progress'
 import './family.css'
 
-function duration(ms: number) {
-  if (ms > 0 && ms < 60000) return '不到 1 分钟'
-  return Math.floor(ms / 60000) + ' 分钟'
+const symbols = {
+  close: '<path d="m6 6 12 12M6 18 18 6"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  compass:
+    '<circle cx="12" cy="12" r="9"/><path d="m16 8-2.6 5.4L8 16l2.6-5.4Z"/>',
+  archive:
+    '<rect x="3" y="4" width="18" height="5" rx="1.5"/><path d="M5 9v10q0 1 1 1h12q1 0 1-1V9m-9 4h4"/>',
+  bell: '<path fill="#ffca46" d="M6 10a6 6 0 0 1 12 0c0 5 2.5 5 2.5 7q0 1-1.5 1H5q-1.5 0-1.5-1C3.5 15 6 15 6 10Z"/><path d="M12 2v2m-2 17q2 1.5 4 0"/>',
+  refresh:
+    '<path d="M20 11a8 8 0 0 0-14-4L4 9m0-5v5h5m-5 4a8 8 0 0 0 14 4l2-2m0 5v-5h-5"/>',
+  download: '<path d="M12 3v12m-5-5 5 5 5-5M4 15v4q0 2 2 2h12q2 0 2-2v-4"/>',
+  folder:
+    '<path d="M3 18V6q0-2 2-2h5l3 3h6q2 0 2 2v1M3 19l2-8h17l-2 8q0 1-2 1H5q-2 0-2-1Z"/>',
+}
+
+function symbol(name: keyof typeof symbols) {
+  return `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${symbols[name]}</svg>`
+}
+
+function minutes(ms: number) {
+  return ms > 0 && ms < 60000 ? '&lt;1' : String(Math.floor(ms / 60000))
+}
+
+function summaryTime(ms: number) {
+  return `<strong>${minutes(ms)}</strong> 分钟`
 }
 
 function timePage(page: HTMLElement, update: () => void) {
   const days = usageWeek()
   const max = Math.max(60000, ...days.map((d) => d.ms))
-  page.innerHTML = `<div class="week-summary">
-    <div>今天玩了<strong>${duration(days[6].ms)}</strong></div>
-    <span>近 7 天合计 ${duration(days.reduce((total, d) => total + d.ms, 0))}</span>
-    </div>
-    <div class="week-bars">${days
-      .map(
-        ({ day, ms }, i) => `
-      <div aria-label="${day.toLocaleDateString('zh-CN')}，${duration(ms)}">
-        <small>${ms && ms < 60000 ? '&lt;1' : Math.floor(ms / 60000)}</small>
-        <i style="height:${ms ? Math.max(5, (58 * ms) / max) : 3}px"></i>
-        <span>${i === 6 ? '今天' : day.getMonth() + 1 + '/' + day.getDate()}</span>
-      </div>`,
-      )
-      .join('')}
-    </div>
-    <p>只统计前台游戏时间。地图、家长中心、结束画面和超过 1 分钟的无操作时间不计入。</p>
-    <h3>休息提醒</h3>`
-  for (const reminder of reminders) {
-    const row = document.createElement('label')
-    row.textContent = reminder.label
-    const select = document.createElement('select')
-    for (const option of reminder.options)
-      select.add(new Option(option ? option + ' 分钟' : '关闭', String(option)))
-    select.value = String(settingMinutes(reminder))
-    select.onchange = () => {
-      storage.setItem(reminder.key, select.value)
-      update()
+  const total = days.reduce((sum, day) => sum + day.ms, 0)
+  const bars = days.map(({ day, ms }, i) => {
+    const date = day.toLocaleDateString('zh-CN')
+    const label = i === 6 ? '今天' : '周' + '日一二三四五六'[day.getDay()]
+    const value = ms > 0 && ms < 60000 ? '不到 1' : minutes(ms)
+    return `<button aria-pressed="${i === 6}" aria-label="${label}，${date}，${value} 分钟">
+      <small>${minutes(ms)}</small>
+      <i style="--amount:${ms ? Math.max(8, (100 * ms) / max) : 0}%"></i>
+      <span>${label}</span>
+    </button>`
+  })
+  page.innerHTML = `<div class="family-columns family-time">
+    <section>
+      <div class="week-chart">
+        <div class="week-summary">
+          <div class="day-summary"><span>今天玩了</span>${summaryTime(days[6].ms)}</div>
+          <div><span>近 7 天合计</span>${summaryTime(total)}</div>
+        </div>
+        <div class="week-bars" role="group" aria-label="按日期查看使用时间">${bars.join('')}</div>
+      </div>
+      <p>仅统计前台游玩时间，地图、家长中心、结束页和超过 1 分钟的闲置时间除外。</p>
+    </section>
+    <section class="family-reminders">
+      <h3>${symbol('bell')}休息提醒</h3>
+      <div class="reminder-settings"></div>
+      <p>一局结束或返回地图时提醒，不锁屏。休息 5 分钟后重算连续时长，累计提醒每天一次。</p>
+    </section>
+  </div>`
+  const summary = page.querySelector('.day-summary')!
+  const dayButtons =
+    page.querySelectorAll<HTMLButtonElement>('.week-bars button')
+  dayButtons.forEach((button, index) => {
+    button.onclick = () => {
+      const { day, ms } = days[index]
+      summary.innerHTML = `<span>${day.toLocaleDateString('zh-CN')}</span>${summaryTime(ms)}`
+      for (const item of dayButtons)
+        item.setAttribute('aria-pressed', String(item === button))
     }
-    row.append(select)
-    page.append(row)
+  })
+
+  const settings = page.querySelector('.reminder-settings')!
+  for (const reminder of reminders) {
+    const group = document.createElement('fieldset')
+    const legend = document.createElement('legend')
+    legend.innerHTML = `${reminder.label}<small>（分钟）</small>`
+    const options = document.createElement('div')
+    const selected = settingMinutes(reminder)
+    for (const option of reminder.options) {
+      const label = document.createElement('label')
+      const radio = document.createElement('input')
+      radio.type = 'radio'
+      radio.name = reminder.key
+      radio.value = String(option)
+      radio.checked = option === selected
+      radio.setAttribute('aria-label', option ? option + ' 分钟' : '关闭')
+      radio.onchange = () => {
+        storage.setItem(reminder.key, radio.value)
+        update()
+      }
+      const text = document.createElement('span')
+      text.textContent = option ? String(option) : '关闭'
+      label.append(radio, text)
+      options.append(label)
+    }
+    group.append(legend, options)
+    settings.append(group)
   }
-  page.insertAdjacentHTML(
-    'beforeend',
-    '<p>一局结束或返回地图时提醒，不锁屏。停玩 5 分钟后重新计算连续时间。每日提醒一天只出现一次。</p>',
-  )
 }
 
 function recordsPage(page: HTMLElement) {
@@ -105,21 +159,35 @@ function recordsPage(page: HTMLElement) {
         review[0].name +
         '）。换个颜色，看看孩子还能不能认出来。',
     )
-  page.innerHTML = `<aside><h3>放下屏幕，一起试试</h3><div>${ideas[0]}</div><button>换个主意</button></aside>
-    <h3>探索过的车辆</h3><p>${seen.map((car) => car.name).join('、') || '还没有车辆记录。'}</p>
-    <h3>小镇的变化</h3>
-    ${built.length ? '<p>建好了' + built.join('、') + '。</p>' : ''}
-    ${results.map((result) => '<div class="family-result">' + result.art + result.message + '</div>').join('')}
-    ${!built.length && !results.length ? '<p>建好房子、桥、公路，或完成城市和救援任务后，可以在这里回顾。</p>' : ''}
-    <h3>练习记录</h3>
+  const vehicles = seen.map((car) => `<span>${car.name}</span>`).join('、')
+  page.innerHTML = `<div class="family-columns family-records">
+    <aside>
+      <h3>${icon('light')}亲子活动</h3>
+      <button>${symbol('refresh')}换个主意</button>
+      <div aria-live="polite">${ideas[0]}</div>
+    </aside>
+    <section>
+      <h3>${icon('logo')}探索过的车辆</h3>
+      <p>${vehicles || '还没有车辆记录。'}</p>
+    </section>
+    <section>
+      <h3>${icon('match')}小镇的变化</h3>
+      ${built.length ? '<p>建好了' + built.join('、') + '。</p>' : ''}
+      ${results.map((result) => '<div class="family-result">' + result.art + result.message + '</div>').join('')}
+      ${!built.length && !results.length ? '<p>建好房子、桥、公路，或完成城市和救援任务后，可以在这里回顾。</p>' : ''}
+    </section>
+    <section>
+      <h3>${icon('listen')}练习记录</h3>
     ${
       practice.length
         ? `<table><thead><tr><th>内容</th><th>直接完成</th><th>提示或重试</th><th>看图辅助</th></tr></thead>
     <tbody>${practice.join('')}</tbody></table>
     <p>每个练习项只保留最近一次的操作方式。一起换辆车试试，看看孩子能否认出相同的用途。</p>`
-        : '<p>配对、听车名或操作工程车后，这里会显示练习方式。</p>'
+        : '<p>配对、听车名或操作工程车后，可查看练习方式。</p>'
     }
-    ${review.length ? '<p>可以再听听 ' + review.map((car) => car.english).join('、') + '</p>' : ''}`
+    ${review.length ? '<p>可以再听听 ' + review.map((car) => car.english).join('、') + '</p>' : ''}
+    </section>
+  </div>`
   let idea = 0
   page.querySelector('button')!.onclick = () => {
     idea = (idea + 1) % ideas.length
@@ -128,15 +196,21 @@ function recordsPage(page: HTMLElement) {
 }
 
 function backupPage(page: HTMLElement) {
-  page.innerHTML = `<h3>把小镇带到另一台设备</h3>
-    <p>存档包含车辆装扮和车况、小镇建设、任务成果、练习记录及偏好设置。使用时长只留在当前浏览器。</p>
-    <button class="family-primary">导出存档</button>
+  page.innerHTML = `<div class="family-columns family-backup">
+    <section>
+    <h3>${icon('match')}备份我的小镇</h3>
+    <p>保存车辆装扮和车况、小镇建设、任务成果、练习记录及偏好设置。使用时长只保留在当前浏览器。</p>
+    <button class="family-primary">${symbol('download')}导出存档</button>
     <p role="status"></p>
-    <h3>从文件恢复</h3>
-    <p>选择汽车小镇导出的 JSON 文件。确认恢复前，建议先导出当前存档。</p>
+    </section>
+    <section>
+    <h3>${symbol('archive')}从文件恢复</h3>
+    <p>选择汽车小镇导出的 JSON 文件，确认后才会替换当前进度。建议先备份。</p>
     <input type="file" hidden accept=".json,application/json">
-    <button class="choose-save">选择存档文件</button>
-    <div class="restore-save" aria-live="polite"></div>`
+    <button class="choose-save">${symbol('folder')}选择存档文件</button>
+    <div class="restore-save" aria-live="polite"></div>
+    </section>
+    </div>`
   const message = page.querySelector<HTMLElement>('[role=status]')!
   const file = page.querySelector('input')!
   const choose = page.querySelector<HTMLButtonElement>('.choose-save')!
@@ -194,10 +268,14 @@ export function setupFamily(town: HTMLElement, say: (text: string) => void) {
   const dialog = document.createElement('dialog')
   dialog.id = 'family'
   dialog.setAttribute('aria-labelledby', 'family-title')
-  dialog.innerHTML = `<div class="family-heading">${icon('logo')}<h2 id="family-title">家长中心</h2>
-    <button aria-label="关闭家长中心" autofocus>×</button></div>
+  dialog.innerHTML = `<div class="family-heading">
+    <h2 id="family-title">家长中心</h2>
+    <div class="family-car">${icon('logo')}</div>
+    <button aria-label="关闭家长中心" autofocus>${symbol('close')}</button></div>
     <div class="family-tabs" role="group" aria-label="家长中心栏目">
-      <button>使用时间</button><button>探索记录</button><button>存档备份</button>
+      <button>${symbol('clock')}使用时间</button>
+      <button>${symbol('compass')}探索记录</button>
+      <button>${symbol('archive')}存档备份</button>
     </div>
     <div class="family-scroll"><p role="alert" hidden>浏览器无法保存部分数据，请在离开前导出存档。</p>
     <div class="family-page"></div></div>`
