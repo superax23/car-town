@@ -14,62 +14,6 @@ import {
 } from './progress'
 import './family.css'
 
-function onTitleHold(town: HTMLElement, open: () => void) {
-  const title = document.querySelector<HTMLElement>('#scene-header h1')!
-  const home = document.querySelector<HTMLElement>('#home')!
-  const atHome = () => home.hidden && !town.hidden && !document.hidden
-  let timer = 0
-  let start: PointerEvent | undefined
-  function cancel() {
-    clearTimeout(timer)
-    start = undefined
-    title.classList.remove('holding')
-  }
-  function begin() {
-    title.classList.add('holding')
-    timer = window.setTimeout(() => {
-      cancel()
-      if (atHome()) open()
-    }, 1500)
-  }
-  window.addEventListener('pointerdown', cancel, true)
-  title.onpointerdown = (event) => {
-    if (!atHome() || !event.isPrimary || event.button !== 0) return
-    title.setPointerCapture(event.pointerId)
-    start = event
-    begin()
-  }
-  title.onpointermove = (event) => {
-    if (
-      start &&
-      Math.hypot(event.clientX - start.clientX, event.clientY - start.clientY) >
-        12
-    )
-      cancel()
-  }
-  title.onpointerup = cancel
-  title.onpointercancel = cancel
-  title.onlostpointercapture = cancel
-  title.oncontextmenu = (event) => event.preventDefault()
-  title.onkeydown = (event) => {
-    if ((event.key === 'Enter' || event.key === ' ') && atHome()) {
-      event.preventDefault()
-      if (!event.repeat) {
-        cancel()
-        begin()
-      }
-    }
-  }
-  title.onkeyup = cancel
-  title.onblur = cancel
-  window.addEventListener('blur', cancel)
-  document.addEventListener('visibilitychange', cancel)
-  new MutationObserver(cancel).observe(home, {
-    attributes: true,
-    attributeFilter: ['hidden'],
-  })
-}
-
 function duration(ms: number) {
   if (ms > 0 && ms < 60000) return '不到 1 分钟'
   return Math.floor(ms / 60000) + ' 分钟'
@@ -278,8 +222,8 @@ export function setupFamily(town: HTMLElement, say: (text: string) => void) {
   tabs.forEach((tab, i) => (tab.onclick = () => show(i)))
   dialog.querySelector('button')!.onclick = () => dialog.close()
   dialog.onclose = () => page.replaceChildren()
-  onTitleHold(town, () => {
+  return function openFamily() {
     show(0)
     dialog.showModal()
-  })
+  }
 }

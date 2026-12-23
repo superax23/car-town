@@ -61,7 +61,8 @@
     padding: 3px 10px;
   }
 }
-#transit .animal-hit {
+#transit .animal-hit,
+#transit .rescue-target {
   width: clamp(52px, 17vmin, 90px);
   height: clamp(62px, 20vmin, 100px);
   border: 0;
@@ -109,4 +110,13 @@
   border: 2px dashed white;
   border-radius: 22%;
   box-shadow: 0 0 0 2px #137d68;
+}
+#transit .tow-hit {
+  width: clamp(84px, 29vmin, 178px);
+  height: clamp(62px, 21vmin, 124px);
+}
+
+#transit .flame-hit {
+  width: clamp(44px, 10vmin, 96px);
+  height: clamp(52px, 15vmin, 108px);
 }

@@ -169,7 +169,7 @@ export function setupSite(
   const mineUI = ui.querySelector<HTMLElement>('#mine')!
   const repair = document.createElement('button')
   repair.className = 'side-quest'
-  illustrate(repair, '补路坑')
+  illustrate(repair, '拼小路')
   ui.append(repair)
   repair.onclick = () => {
     if (!moving) puzzle(false, say, tone, refresh)
@@ -573,7 +573,7 @@ export function setupSite(
     if (!e.detail) freeIndex === undefined ? start() : manual.toggle()
   }
   function frame(dt: number) {
-    if (!world || document.hidden) return
+    if (!world || document.hidden || ui.inert) return
     clock += dt
     if (!bridgeUI.hidden) {
       bridge.frame(dt, clock)

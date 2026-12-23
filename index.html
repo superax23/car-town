@@ -8,6 +8,7 @@
     />
     <meta name="theme-color" content="#81dcff" />
     <title>汽车小镇 · Car Town</title>
+    <!-- prettier-ignore -->
     <template id="three-license">
 The MIT License
 
@@ -46,8 +47,15 @@ THE SOFTWARE.
       <header id="scene-header">
         <button id="home" class="round" hidden></button>
         <h1><span id="logo"></span><span id="scene-title">汽车小镇</span></h1>
-        <button id="sound" class="round" aria-label="关闭声音"></button>
-        <button id="full" class="round" aria-label="全屏"></button>
+        <button
+          id="settings"
+          class="round"
+          aria-label="设置"
+          aria-haspopup="dialog"
+          aria-controls="settings-menu"
+          aria-expanded="false"
+          hidden
+        ></button>
       </header>
       <div id="extras" aria-label="我的汽车状态"></div>
       <div id="status" role="status" hidden></div>
@@ -138,6 +146,56 @@ THE SOFTWARE.
         <button class="again-site" hidden>再修一次</button>
       </section>
     </main>
+    <dialog id="settings-menu" aria-label="设置">
+      <div class="settings-list">
+        <button id="sound" role="switch" aria-checked="false"></button>
+        <button
+          id="full"
+          role="switch"
+          aria-checked="false"
+          aria-describedby="fullscreen-notice"
+        ></button>
+        <button id="family-entry" aria-haspopup="dialog">
+          <svg
+            viewBox="0 0 32 32"
+            aria-hidden="true"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.2"
+            stroke-linejoin="round"
+          >
+            <circle cx="12" cy="9" r="5" fill="#ffd16b" />
+            <path d="M2 27v-3a10 9 0 0 1 20 0v3Z" fill="#7adfc3" />
+            <circle cx="23" cy="15" r="4" fill="#ffe8ac" />
+            <path d="M16 28v-1a7 7 0 0 1 14 0v1Z" fill="#ffad76" />
+          </svg>
+          家长中心
+        </button>
+        <button id="about-entry" aria-haspopup="dialog">
+          <svg viewBox="0 0 32 32" aria-hidden="true" stroke="currentColor">
+            <circle cx="16" cy="16" r="13" fill="#b5e8ff" stroke-width="2.2" />
+            <circle cx="16" cy="10" r="1.5" fill="currentColor" />
+            <path
+              d="M14 15h2v7m-2 0h4"
+              fill="none"
+              stroke-width="3"
+              stroke-linecap="round"
+            />
+          </svg>
+          关于
+        </button>
+        <p id="fullscreen-notice" role="status" hidden></p>
+      </div>
+    </dialog>
+    <dialog id="about" aria-labelledby="about-title">
+      <div class="about-card">
+        <button aria-label="关闭关于" autofocus>×</button>
+        <div class="about-car"></div>
+        <h2 id="about-title">汽车小镇</h2>
+        <p id="version"></p>
+        <p>游戏进度保存在当前浏览器中。换设备前，可以在家长中心备份存档。</p>
+      </div>
+    </dialog>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

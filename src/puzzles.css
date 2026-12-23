@@ -51,18 +51,8 @@
   color: #fbd188;
   display: block;
 }
-.puzzle-tools button:disabled:not(.roller) {
+.puzzle-tools button:disabled {
   opacity: 0.35;
-}
-.puzzle-tools .roller svg {
-  width: 26vmin;
-  height: 17vmin;
-}
-.puzzle-tools .roller:disabled {
-  background: transparent;
-  border-color: transparent;
-  box-shadow: none;
-  filter: drop-shadow(0 3px 2px #142a4066);
 }
 .puzzle-tools button.active {
   background: #ffcb57;
@@ -76,23 +66,6 @@
 }
 #mine:not([data-phase='dig']) .side-quest {
   display: none;
-}
-.potholes {
-  background: linear-gradient(#5c7188 48%, white 48% 52%, #5c7188 52%);
-  border-block: 6px solid white;
-  display: flex;
-  justify-content: space-around;
-  align-items: center;
-}
-.potholes button {
-  background: #443538;
-  border-radius: 50% 35% 45% 28%;
-  width: 23%;
-  height: 32%;
-  border: 5px solid #ba8051;
-}
-.potholes button:disabled {
-  background: radial-gradient(circle, #ada79f 44%, #8a7969 46%) 0 0/17px 17px;
 }
 @media (max-aspect-ratio: 1/1) {
   .side-quest {

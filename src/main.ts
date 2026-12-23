@@ -6,7 +6,7 @@ import { racing } from './race'
 import { journey } from './journey'
 import { dashboard, travel, levelOf, setLevel, type Measure } from './condition'
 import { setupStudio } from './studio'
-import { setHeader } from './header'
+import { setHeader, setupSettings } from './header'
 import { setupService } from './service'
 import { vehicleSound } from './sounds'
 import { createTown, type Destination } from './town'
@@ -28,7 +28,6 @@ const menu = document.querySelector('nav')!
 const status = document.querySelector<HTMLElement>('#status')!
 const meter = document.querySelector<HTMLElement>('#washMeter')!
 const sound = document.querySelector<HTMLButtonElement>('#sound')!
-const full = document.querySelector<HTMLButtonElement>('#full')!
 const stage = document.querySelector<HTMLElement>('#platform')!
 const road = document.querySelector<HTMLCanvasElement>('#driveway')!
 const asphalt = road.getContext('2d')!
@@ -38,8 +37,8 @@ document.querySelector('#logo')!.innerHTML = icon('logo')
 let audio: AudioContext | undefined
 let muted = storage.getItem('muted') === 'yes'
 function updateSound() {
-  sound.innerHTML = icon(muted ? 'mute' : 'sound')
-  sound.setAttribute('aria-label', muted ? '打开声音' : '关闭声音')
+  sound.innerHTML = icon(muted ? 'mute' : 'sound') + '声音'
+  sound.setAttribute('aria-checked', String(!muted))
 }
 updateSound()
 setupGuidance(say)
@@ -95,19 +94,6 @@ sound.onclick = () => {
   } else tone(650)
   updateSound()
   games.soundChanged()
-}
-full.hidden = !document.fullscreenEnabled
-full.innerHTML = icon('full')
-full.onclick = async () => {
-  if (document.fullscreenElement) await document.exitFullscreen()
-  else await document.documentElement.requestFullscreen()
-}
-document.onfullscreenchange = () => {
-  full.innerHTML = icon(document.fullscreenElement ? 'small' : 'full')
-  full.setAttribute(
-    'aria-label',
-    document.fullscreenElement ? '退出全屏' : '全屏',
-  )
 }
 
 type Mode =
@@ -1097,5 +1083,6 @@ function frame(now: number) {
   requestAnimationFrame(frame)
 }
 showTown()
-setupFamily(town, say)
+const openFamily = setupFamily(town, say)
+setupSettings(openFamily)
 requestAnimationFrame(frame)

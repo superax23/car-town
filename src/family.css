@@ -1,26 +1,3 @@
-#scene-header h1[tabindex] {
-  pointer-events: auto;
-  min-height: 44px;
-  touch-action: none;
-  -webkit-touch-callout: none;
-}
-#scene-header h1.holding::after {
-  content: '';
-  position: absolute;
-  bottom: -4px;
-  width: 100%;
-  height: 5px;
-  border-radius: 6px;
-  background: #ffbf35;
-  box-shadow: 0 0 0 2px white;
-  transform-origin: left;
-  animation: title-hold 1.5s linear;
-}
-@keyframes title-hold {
-  from {
-    transform: scaleX(0);
-  }
-}
 #family {
   color: #173e5a;
   background: #fff;

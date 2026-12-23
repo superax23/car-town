@@ -36,6 +36,8 @@ The map has six districts. Start with the red garage at the upper left. Pick a v
 | ![City bus](docs/bus.png) | ![Fire station](docs/fire.png) |
 | Choose a bus and pick up passengers at the stop. | Answer a call and choose a park, shop or high-rise rescue. |
 
+In **建筑工地 → 快乐修路 → 拼小路**, drag straight or curved road pieces into gaps, or tap a piece and a gap. The car follows each connected stretch to the house you built. On the next run, try predicting the missing shape from the two road ends.
+
 Beyond these scenes, build a house or bridge, repair a road, deliver parcels or help a lost animal get home.
 
 ## Driving park
@@ -46,7 +48,7 @@ Take a road trip, try a race or pick a kart color and weave through the pine for
 
 ## Parent center and backups
 
-On the home map, hold the **汽车小镇** title at the top left for 1.5 seconds. Keyboard users can focus the title and hold Enter. Tap × or press Esc to close. The gesture reduces accidental taps. Children can still open the panel.
+On the home map, tap the gear at the top right and choose **家长中心** (Parent Center). Tap × or press Esc to close it. The home settings menu also has **声音** (Sound) and **全屏** (Full Screen) switches. Choose **关于** (About) to check the game version.
 
 - **使用时间 (Play time)** shows the last seven days in this browser. The timer excludes maps, the parent center, result screens, background time and inactivity beyond one minute. Break reminders default to every 15 minutes of play. Five minutes away resets the interval. Daily reminders are off by default. Both are adjustable and optional. They appear at the end of a round or on returning to the map and never block play.
 - **探索记录 (Exploration)** shows vehicles seen, completed projects and jobs, the most recent interaction for each practice item, and ideas for playing together offline. Try asking your child to recognize a similar vehicle in another color. Play time and practice records cannot measure mastery.

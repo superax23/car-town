@@ -1,5 +1,5 @@
 import { describe, type Speak } from './english'
-import { finishTrip } from './cityResults'
+import { finishTrip, rescueTasks } from './cityResults'
 import { seeVehicle } from './progress'
 import { illustrate, actionArt } from './actionArt'
 import { guide, celebrate } from './guidance'
@@ -7,7 +7,7 @@ import type { vehicleSound } from './sounds'
 import type { DestinationArt } from './destination'
 import * as T from 'three'
 import { passenger } from './passengers'
-import { cityWorld, blockLength, riders, facePoint } from './cityWorld'
+import { cityWorld, blockLength, riders, facePoint, walkTo } from './cityWorld'
 import { setHeader } from './header'
 import { travel } from './condition'
 import { fleet, palette, paintIndex } from './fleet'
@@ -50,6 +50,7 @@ export function startJob(
   replay: () => void,
 ) {
   const [id, title] = jobs[key]
+  const isRescue = rescueTasks.some((task) => task === key)
   seeVehicle(id)
   let outcome = 0
   setHeader(title, '返回上一级', exit)
@@ -105,6 +106,7 @@ export function startJob(
       0.56,
     )
   let siren = false
+  let rearOpen = 0
   function frame(dt: number) {
     if (document.hidden) return
     time += dt
@@ -112,7 +114,7 @@ export function startJob(
     tick?.(dt)
     flash.visible = siren && Math.sin(time * 14) > 0
     truck.roll(world.drivingDistance)
-    world.draw(time, 0, false, redLight)
+    world.draw(time, rearOpen, redLight)
     for (const [node, obj] of pins) {
       const [x, y] = project(obj)
       const margin = node.offsetWidth / 2 + 5
@@ -156,12 +158,37 @@ export function startJob(
     } else controls.append(node)
     return node
   }
+  // Put the touch area on the model without covering it with a text button.
+  function rescueTarget(text: string, names: string[], targets: T.Object3D[]) {
+    clear()
+    prompt(text)
+    return new Promise<number>((resolve) => {
+      targets.forEach((target, index) => {
+        const hit = button(
+          '',
+          () => {
+            clear()
+            label.textContent = ''
+            tone(720)
+            resolve(index)
+          },
+          target,
+        )
+        hit.classList.add('rescue-target')
+        if (key === 'tow') hit.classList.add('tow-hit')
+        if (targets.length > 1) hit.classList.add('flame-hit')
+        hit.setAttribute('aria-label', names[index])
+        if (index === Math.floor(targets.length / 2))
+          guide(hit, { voice: text })
+      })
+    })
+  }
   function choose(
     text: string,
     names: string[],
     targets?: T.Object3D[],
     suggested?: number,
-    hotspot?: T.Object3D | T.Object3D[],
+    trafficLights?: T.Object3D[],
   ) {
     clear()
     prompt(text)
@@ -178,14 +205,8 @@ export function startJob(
           },
           targets?.[i],
         )
-        if (hotspot && !Array.isArray(hotspot)) {
-          const pin = button('', () => option.click(), hotspot)
-          pin.classList.add('signal-choice')
-          pin.setAttribute('aria-label', '点击' + name)
-          pin.innerHTML = actionArt(name)
-          guide(pin, { voice: name })
-        } else if (Array.isArray(hotspot)) {
-          const pin = button('', () => option.click(), hotspot[i])
+        if (trafficLights) {
+          const pin = button('', () => option.click(), trafficLights[i])
           pin.setAttribute('aria-label', i ? '向上的红绿灯' : '向右的红绿灯')
           pin.classList.add('signal-choice')
           pin.innerHTML = actionArt(name)
@@ -324,7 +345,8 @@ export function startJob(
         resolve()
       }
     })
-    await action('礼让行人', '红灯停，让小动物先走')
+    if (isRescue) prompt('红灯停，让小动物先走')
+    else await action('礼让行人', '红灯停，让小动物先走')
     await tween(2.6, (t) => {
       walker.position.z = side * (6.6 - 13.2 * t)
       walker.position.y = 0.22 + 0.12 * Math.abs(Math.sin(t * 12 * Math.PI))
@@ -332,7 +354,8 @@ export function startJob(
     tone(720)
     redLight = false
     view.trafficStopped = false
-    await action('绿灯出发')
+    if (isRescue) prompt('绿灯亮了，出发！')
+    else await action('绿灯出发')
     await tween(2.8, (t) => {
       vehicle.position.x = start + 27 + (blockLength - 36) * t
       view.offset = offset + 2 * (1 - t)
@@ -345,7 +368,9 @@ export function startJob(
     reverse = false,
     art?: DestinationArt,
   ) {
-    await action('出发', '前往' + place)
+    // Accepting a rescue or choosing the target already starts the trip.
+    if (isRescue) clear()
+    else await action('出发', '前往' + place)
     spot.clear()
     world.traffic.forEach((auto) => (auto.visible = true))
     view.reverse = false
@@ -358,13 +383,15 @@ export function startJob(
     const startZ = vehicle.position.z
     world.view.yielding = siren
     prompt('开往' + place)
-    button('按喇叭', () => effect(id, 'horn'))
-    const pedal = button('加速', () => {
-      speed = speed === 1 ? 1.65 : 1
-      illustrate(pedal, speed === 1 ? '加速' : '慢一点')
-    })
+    if (!isRescue || start === 0) {
+      button('按喇叭', () => effect(id, 'horn'))
+      const pedal = button('加速', () => {
+        speed = speed === 1 ? 1.65 : 1
+        illustrate(pedal, speed === 1 ? '加速' : '慢一点')
+      })
+    }
     let namedVehicle = start !== 0
-    await tween(3, (t) => {
+    await tween(isRescue && start !== 0 ? 2.2 : 3, (t) => {
       if (!namedVehicle && t >= 0.5) {
         namedVehicle = true
         describe(say, fleet[id].english)
@@ -569,9 +596,10 @@ export function startJob(
   async function spray(
     source: T.Object3D,
     targets: T.Object3D[],
-    clean: boolean,
     onWet: (i: number, t: number) => void,
+    firstFlame?: number,
   ) {
+    const clean = firstFlame === undefined
     const stream = group(scene)
     const drops = Array.from({ length: 30 }, (_, i) =>
       part(stream, 'ball', i % 4 ? ice : white, 0, 0, 0, 0.22, 0.22, 0.22),
@@ -586,14 +614,13 @@ export function startJob(
     ui.append(gauge)
     const start = new T.Vector3(),
       end = new T.Vector3()
-    const directions = clean ? ['左喷头', '右喷头'] : ['向左', '向右']
-    let target = -1,
+    const directions = ['左喷头', '右喷头']
+    let target = firstFlame ?? -1,
       held = false
     let aim = 0
     const area = document.createElement('div')
     area.className = 'spray-area'
     ui.prepend(area)
-    const instruction = clean ? '左右喷水，洗路浇花' : '按住火苗，滑动喷水'
     function point(e: PointerEvent) {
       let nearest = Infinity
       targets.forEach((obj, i) => {
@@ -618,12 +645,12 @@ export function startJob(
     }
     area.onlostpointercapture = () => {
       held = false
-      target = -1
+      if (clean) target = -1
     }
     let namedWater = false
     function nozzles() {
       clear()
-      prompt(instruction)
+      prompt('左右喷水，洗路浇花')
       guide(area, {
         from: () =>
           project(
@@ -647,7 +674,10 @@ export function startJob(
         }),
       )
     }
-    nozzles()
+    // The child can still steer the stream. Releasing it lets the crew
+    // finish the remaining flames without another tap or a refill prompt.
+    if (clean) nozzles()
+    else effect(id, 'water')
     await new Promise<void>((resolve) => {
       tick = (dt) => {
         stream.visible = target >= 0 && water > 0
@@ -665,14 +695,19 @@ export function startJob(
           drop.position.y += u * (1 - u) * 3
           drop.position.x += Math.sin(i * 3 + time * 14) * u * 0.19
         })
-        water = Math.max(0, water - dt * 26)
+        const progress = Math.min(remain[target], dt * 0.62)
+        remain[target] -= progress
+        // Split the tank across the fires so steering or slow frames cannot
+        // use up the last of the water before the last flame is out.
+        const used = clean ? dt * 26 : (progress * 80) / targets.length
+        water = Math.max(0, water - used)
         gauge.value = water
-        remain[target] = Math.max(0, remain[target] - dt * 0.62)
         onWet(target, 1 - remain[target])
         if (!remain[target]) {
           tone(870)
-          target = -1
-          if (!remain.some((n) => n > 0)) {
+          const next = remain.findIndex((n) => n > 0)
+          target = clean ? -1 : next
+          if (next === -1) {
             tick = undefined
             clear()
             stream.removeFromParent()
@@ -682,7 +717,7 @@ export function startJob(
             return
           }
         }
-        if (water === 0) {
+        if (clean && water === 0) {
           stream.visible = false
           held = false
           target = -1
@@ -713,8 +748,6 @@ export function startJob(
     const engine = await choose('选消防车', ['红色', '橙色'])
     if (paints[0] instanceof T.MeshStandardMaterial)
       paints[0].color.setHex(engine ? 0xff801c : red)
-    await action(cat ? '带上救援篮' : '带上水管')
-    await choose('打开警灯', ['打开警灯'], undefined, 0, flash)
     siren = true
     effect(id, 'work')
     await drive(place, 1.4, false, cat ? 2 : 'fire')
@@ -738,26 +771,40 @@ export function startJob(
         ladder.scale.z = 1 + t * 0.93
         basket.position.copy(vehicle.worldToLocal(tip.getWorldPosition(point)))
       }
-      await operate('升起救援篮', '↑', basket, 1.8, lift)
+      await rescueTarget(
+        '点点树上的小猫',
+        ['小猫'],
+        [group(kitten, 0, 0.93, 0)],
+      )
+      prompt('救援篮来啦！')
+      effect(id, 'machine')
+      await tween(1.35, lift)
       spot.attach(basket)
       facePoint(kitten, basket.position.x, basket.position.z)
-      await drag('接住小猫', kitten, [
+      await move(kitten, [
         basket.position.x,
         basket.position.y + 0.25,
         basket.position.z,
       ])
       basket.attach(kitten)
       vehicle.attach(basket)
-      await operate('接回地面', '↓', basket, 1.8, (t) => lift(1 - t))
+      await tween(1.35, (t) => lift(1 - t))
       spot.attach(kitten)
-      facePoint(kitten, -1, 3)
-      await move(kitten, [-1, 0.22, 3])
+      facePoint(kitten, -1, 3.6)
+      await move(kitten, [-1, 0.22, 3.6])
       basket.removeFromParent()
+      tone(820)
+      await tween(1, (t) => {
+        kitten.position.y = 0.22 + Math.abs(Math.sin(t * Math.PI * 2)) * 0.5
+      })
+      // Keep the kitten on the sidewalk as the camera follows the truck away.
+      scene.attach(kitten)
       await tween(
         0.6,
         (t) => (vehicle.position.x = spot.position.x - 2 + 2 * t),
       )
       await drive('消防站')
+      kitten.removeFromParent()
       house(-1, red)
       return
     }
@@ -808,33 +855,38 @@ export function startJob(
       part(flame, 'ball', 0xc6c9cc, i * 0.1, 1.53, 0, 0.62, 0.58, 0.62)
       return flame
     })
+    const firstFlame = await rescueTarget(
+      '点点火苗，喷水灭火',
+      ['左边的火苗', '中间的火苗', '右边的火苗'],
+      flames.map((flame) => group(flame, 0, 0.55, 0)),
+    )
+    prompt('接好水管，开始喷水！')
+    effect(id, 'machine')
     const connector = part(spot, 'round', blue, -3, 1, 2.92, 0.54, 0.36, 0.5)
-    await drag('接水管', connector, [-2, 1.24, 1.37])
+    await move(connector, [-2, 1.24, 1.37], 0.55)
     bar(spot, ice, [-3, 1, 3], [-2, 1.24, 1.37], 0.24)
     const ladder = truck.model.getObjectByName('ladder')!
     const nozzle = group(ladder, 0, 0, 2.42)
     part(nozzle, 'round', red, 0, 0, 0, 0.52, 0.38, 0.58)
-    await operate('升云梯', '↑', nozzle, 1.35, (t) => {
+    await tween(1.15, (t) => {
       ladder.rotation.x = -0.09 - t * 0.52
       ladder.scale.z = 1 + 0.61 * t
+      ladder.rotation.y = 0.55 * t
     })
-    await operate(
-      '转向火苗',
-      '→',
+    label.textContent = ''
+    await spray(
       nozzle,
-      0.9,
-      (t) => (ladder.rotation.y = 0.55 * t),
+      flames,
+      (i, t) => flames[i].scale.setScalar(1 - t),
+      firstFlame,
     )
-    await spray(nozzle, flames, false, (i, t) =>
-      flames[i].scale.setScalar(1 - t),
-    )
-    await operate('收云梯', '↓', nozzle, 1.2, (t) => {
+    await tween(1, (t) => {
       ladder.rotation.y = 0.55 * (1 - t)
       ladder.rotation.x = -0.61 + t * 0.52
       ladder.scale.z = 1.61 - 0.61 * t
     })
     nozzle.removeFromParent()
-    await choose('补满水箱', ['补满水箱'], undefined, 0, hydrant)
+    prompt('火灭啦，装满水再回去！')
     effect(id, 'water')
     const refill = part(
       vehicle,
@@ -885,7 +937,7 @@ export function startJob(
       vehicle.position.x = spot.position.x - 2 * t
       view.offset = 1 + 2 * t
     })
-    await spray(group(vehicle, 0, 2, 1.45), dirt, true, (i, t) => {
+    await spray(group(vehicle, 0, 2, 1.45), dirt, (i, t) => {
       washed[i] = t
       const offset = washed.reduce((sum, value) => sum + value, 0) - 2
       vehicle.position.x = spot.position.x + offset
@@ -1066,19 +1118,71 @@ export function startJob(
     part(hinge, 'round', blue, 0, -0.85, 0, 0.13, 1.7, 2.28)
     part(hinge, 'round', ice, -0.1, -0.55, 0, 0.12, 0.78, 1.95)
     part(hinge, 'round', white, -0.15, -1.28, 0, 0.13, 0.12, 0.55)
-    return async (open: boolean, automatic = false) => {
-      if (automatic) {
-        await tween(0.8, (t) => (hinge.rotation.z = -1.63 * (1 - t)))
-        return
-      }
+    return async (open: boolean) => {
+      const swing = (t: number) =>
+        (hinge.rotation.z = -1.63 * (open ? t : 1 - t))
       await operate(
         open ? '打开后门' : '关好后门',
         open ? '↑' : '↓',
         group(hinge, 0, -0.8, 0),
         0.8,
-        (t) => (hinge.rotation.z = -1.63 * (open ? t : 1 - t)),
+        swing,
       )
     }
+  }
+  // Replace the display model's solid cargo box with a hollow compartment.
+  // The floor stays visible while the hatch rolls up and the near wall fades.
+  function rescueVan(medic: boolean) {
+    truck.equipment.visible = false
+    const stripe = medic ? red : green
+    const shell = group(vehicle)
+    part(vehicle, 'round', ink, -1.32, 1.63, 0, 2.11, 0.16, 2.34)
+    part(vehicle, 'round', white, -1.32, 2.5, -1.12, 2.1, 1.8, 0.15)
+    part(vehicle, 'round', ice, -0.33, 2.48, 0, 0.13, 1.72, 2.25)
+    part(shell, 'round', white, -1.32, 2.49, 1.13, 2.1, 1.78, 0.16)
+    part(
+      shell,
+      'round',
+      medic ? white : green,
+      -1.32,
+      3.37,
+      0,
+      2.18,
+      0.18,
+      2.45,
+    )
+    part(shell, 'round', stripe, -1.32, 1.8, 1.23, 2.1, 0.18, 0.1)
+    if (medic) {
+      part(shell, 'round', red, -1.32, 2.57, 1.23, 0.8, 0.27, 0.09)
+      part(shell, 'round', red, -1.32, 2.57, 1.23, 0.27, 0.8, 0.1)
+      part(vehicle, 'round', red, 0.55, 2.91, 0.42, 0.48, 0.25, 0.74)
+      part(vehicle, 'round', blue, 0.55, 2.91, -0.42, 0.48, 0.25, 0.74)
+    } else {
+      part(shell, 'round', green, -1.32, 2.4, 1.23, 0.73, 0.44, 0.12)
+      for (const side of [-1, 0, 1])
+        part(
+          shell,
+          'ball',
+          green,
+          -1.32 + side * 0.34,
+          2.95 - Math.abs(side) * 0.12,
+          1.23,
+          0.27,
+          0.27,
+          0.15,
+        )
+      part(vehicle, 'round', gold, 0.55, 2.92, 0, 0.52, 0.26, 0.65)
+    }
+    world.cutaway(shell)
+    const shutter = group(vehicle, -2.42, 3.4, 0)
+    part(shutter, 'round', stripe, 0, -0.9, 0, 0.14, 1.8, 2.34)
+    part(shutter, 'round', ice, -0.08, -0.62, 0, 0.14, 0.8, 1.95)
+    part(shutter, 'round', white, -0.11, -1.42, 0, 0.12, 0.14, 0.58)
+    return (open: boolean) =>
+      tween(0.62, (t) => {
+        rearOpen = open ? t : 1 - t
+        shutter.scale.y = 1 - rearOpen * 0.95
+      })
   }
   async function rescue() {
     const medic = key === 'medic'
@@ -1090,7 +1194,7 @@ export function startJob(
       wanted.className = 'wanted-animal'
       wanted.innerHTML = passenger(['🐰', '🐻', '🐱', '🐶'][kind])
     }
-    const hatch = rearDoor()
+    const hatch = rescueVan(medic)
     const portrait = actor(kind, spot, -3, 0.2, 2.7)
     portrait.scale.setScalar(1.28)
     tone(780, 0.2)
@@ -1100,6 +1204,7 @@ export function startJob(
     if (medic) effect(id, 'work')
     const location = random(3)
     await drive(['公园', '幼儿园', '小树林'][location], -1.65, true, kind)
+    view.width = 10.75
     if (location === 1) house(-2, gold)
     else {
       tree(-5, -4)
@@ -1113,14 +1218,26 @@ export function startJob(
       }
     }
     siren = false
-    const friend = actor(kind, spot, -4, 0.2, 3.25)
-    const bed = group(vehicle, -1, 1.16, 0)
-    part(bed, 'round', medic ? white : gold, 0, 0, 0, 2.6, 0.21, 1.4)
+    const rider = world.person(kind)
+    const friend = rider.actor
+    spot.add(friend)
+    friend.position.set(-3.65, 0.2, 3.55)
+    const lift = group(vehicle)
     if (medic) {
-      part(bed, 'round', ice, -0.9, 0.23, 0, 0.62, 0.32, 1.24)
-      for (const x of [-1, 1])
-        for (const z of [-0.55, 0.55])
-          part(bed, 'ball', ink, x, -0.19, z, 0.42, 0.43, 0.42)
+      part(lift, 'round', white, 0, 0, 0, 2.08, 0.22, 1.29)
+      part(lift, 'round', ice, -0.59, 0.18, 0, 0.66, 0.21, 1.2)
+      for (const side of [-1, 1]) {
+        part(lift, 'round', red, 0, 0, side * 0.65, 1.9, 0.11, 0.06)
+        for (const x of [-0.76, 0.76])
+          part(lift, 'ball', ink, x, -0.19, side * 0.46, 0.33, 0.33, 0.33)
+      }
+      lift.position.set(-1.34, 1.84, 0)
+      await rescueTarget(
+        '点点' + name + '，送它去医院',
+        [name],
+        [group(friend, 0, 0.93, 0)],
+      )
+      prompt('担架来啦！')
     } else {
       const hiding = random(3)
       const others = [0, 1, 2, 3].filter((index) => index !== kind)
@@ -1142,12 +1259,12 @@ export function startJob(
           const hit = button(
             '',
             () => {
-              if (motion) return
               if (model === friend) {
                 clear()
                 resolve()
                 return
               }
+              if (motion) return
               say('这是' + riders[animal] + '，再找找' + name)
               tween(
                 0.45,
@@ -1176,37 +1293,77 @@ export function startJob(
         if (model !== friend) model.removeFromParent()
       }
     }
+    // The ramp ends on the sidewalk. A stretcher instead slides straight
+    // out of the van, then lowers and rolls across the parking bay.
+    const threshold: Point = [-2.35, 1.71, 0.15]
+    const landing: Point = [-4.85, 0.21, 2.36]
+    if (!medic) {
+      const slope = new T.Vector3(...landing).sub(new T.Vector3(...threshold))
+      const length = slope.length()
+      lift.position.set(...threshold)
+      lift.rotation.set(
+        -Math.asin(slope.y / length),
+        Math.atan2(slope.x, slope.z),
+        0,
+        'YXZ',
+      )
+      part(lift, 'round', gold, 0, -0.08, length / 2, 1.34, 0.16, length)
+      for (let i = 1; i < 8; i++)
+        part(lift, 'round', white, 0, 0, (length * i) / 8, 1.06, 0.045, 0.09)
+      lift.visible = false
+    }
+    function deploy(t: number) {
+      if (medic) {
+        const slide = Math.min(1, t * 2)
+        const lower = T.MathUtils.smoothstep(t, 0.44, 1)
+        lift.position.set(
+          -1.34 - 2.31 * slide,
+          1.84 - 1.27 * lower,
+          2.4 * lower,
+        )
+      } else {
+        lift.visible = t > 0
+        lift.scale.z = t
+      }
+    }
+    function onStretcher(t: number) {
+      friend.position.set(
+        -3.65 + 0.62 * t,
+        0.2 + 0.9 * t + 0.23 * Math.sin(Math.PI * t),
+        3.55 - 1.15 * t,
+      )
+      friend.rotation.z = Math.PI * 0.5 * t
+      friend.scale.setScalar(1 - 0.2 * t)
+    }
     await hatch(true)
-    await operate(medic ? '拉出担架' : '放下坡道', '↓', bed, 1.15, (t) => {
-      bed.position.x = -1 - 2.6 * t
-      bed.position.y = 1.16 - (medic ? 0.74 : 0.55) * t
-      if (!medic) bed.rotation.z = 0.42 * t
-    })
-    if (!medic) facePoint(friend, -3.7, 0)
-    await drag(medic ? '躺上担架' : '走上坡道', friend, [
-      -3.7,
-      medic ? 0.57 : 0.75,
-      0,
-    ])
-    if (medic)
-      await tween(0.65, (t) => {
-        friend.rotation.z = t * 1.48
-        friend.position.y = 0.57 + 0.46 * t
-        friend.position.x = -3.7 + 0.85 * t
+    await tween(medic ? 1.25 : 0.7, deploy)
+    if (medic) {
+      await tween(0.86, onStretcher)
+      lift.attach(friend)
+    } else {
+      await tween(
+        0.45 + Math.abs(friend.position.x - landing[0]) * 0.1,
+        walkTo(rider, landing),
+      )
+      const climb = walkTo(rider, threshold)
+      await tween(1.15, (t) => {
+        climb(t)
+        friend.scale.setScalar(1 - 0.23 * t)
       })
-    bed.attach(friend)
-    await operate(medic ? '推入车厢' : '收起坡道', '↑', bed, 1.25, (t) => {
-      bed.position.x = -3.6 + 2.6 * t
-      bed.position.y = 1.16 - (medic ? 0.74 : 0.55) * (1 - t)
-      if (!medic) bed.rotation.z = 0.42 * (1 - t)
-    })
+      await tween(0.43, walkTo(rider, [-1.38, 1.71, 0]))
+      facePoint(friend, 0, 1.4)
+      vehicle.attach(friend)
+    }
+    await tween(medic ? 1.25 : 0.58, (t) => deploy(1 - t))
     await hatch(false)
-    await drive(medic ? '动物医院' : '小动物的家', -1.7, true)
+    await drive(medic ? '动物医院' : '小动物的家', -1.95, true)
+    view.width = 10.75
     house(-3, medic ? red : gold, medic)
-    const meetingZ = 3.45
-    const helper = actor(medic ? 4 : kind, spot, -4.3, 0.2, meetingZ)
+    const meetingZ = 3.85
+    // Stand beside the landing, clear of the ramp and the stretcher.
+    const helper = actor(medic ? 4 : kind, spot, -1.95, 0.2, meetingZ)
     helper.scale.setScalar(1.23)
-    facePoint(helper, -3.7, 0)
+    facePoint(helper, -4.85, 2.36)
     if (medic) {
       part(helper, 'round', white, 0, 1.64, 0, 0.99, 0.35, 0.89)
       for (const i of [0, 1])
@@ -1223,22 +1380,24 @@ export function startJob(
         )
     }
     await hatch(true)
+    await tween(medic ? 1.25 : 0.7, deploy)
     spot.attach(friend)
-    // Reparenting from the tilted ramp can leave equivalent half-turns
-    // on both X and Z. Set the whole pose before turning toward the family.
-    const lyingAngle = medic ? 1.48 : 0
-    friend.rotation.set(0, 0, lyingAngle)
-    if (!medic) facePoint(friend, -3.7, 0)
-    await move(friend, [-3.7, 1, 0])
-    await action(medic ? '交给医生' : '回到家人身边')
-    if (!medic) facePoint(friend, -2.7, meetingZ)
-    await tween(1.2, (t) => {
-      if (medic) friend.rotation.z = lyingAngle * (1 - t)
-      friend.position.set(-3.7 + t, 1 - 0.8 * t, meetingZ * t)
-      facePoint(helper, friend.position.x, friend.position.z)
-    })
-    facePoint(friend, helper.position.x, helper.position.z)
-    await hatch(false, true)
+    if (medic) {
+      await tween(0.86, (t) => onStretcher(1 - t))
+    } else {
+      await tween(0.43, walkTo(rider, threshold))
+      const descend = walkTo(rider, landing)
+      await tween(1.15, (t) => {
+        descend(t)
+        friend.scale.setScalar(0.77 + 0.23 * t)
+      })
+      await tween(0.72, walkTo(rider, [-3.65, 0.2, meetingZ]))
+    }
+    // Turn toward each other with both faces visible from the curb.
+    facePoint(friend, helper.position.x, helper.position.z + 0.98)
+    facePoint(helper, friend.position.x, friend.position.z + 1.05)
+    await tween(medic ? 1.25 : 0.58, (t) => deploy(1 - t))
+    await hatch(false)
     await tween(
       1,
       (t) =>
@@ -1260,17 +1419,17 @@ export function startJob(
     const arm = group(vehicle, -2, 1, 0)
     part(arm, 'round', gold, -0.93, 0, 0, 2, 0.22, 0.44)
     part(arm, 'round', ink, -1.94, 0, 0, 0.47, 0.22, 2.6)
-    const tip = group(arm, -1.94, 0, 0)
     arm.rotation.z = -1
-    await operate(
-      '放下拖臂',
-      '↓',
-      tip,
-      1,
-      (t) => (arm.rotation.z = -1 + t * 1.45),
+    await rescueTarget(
+      '点点需要帮忙的小车',
+      ['故障小车'],
+      [group(broken, 0, 1.2, 0)],
     )
-    await drag('对准前轮', broken, [-4.8, 0, 0])
-    await operate('抬起前轮', '↑', tip, 1, (t) => {
+    prompt('拖车来帮忙啦！')
+    effect(id, 'machine')
+    await tween(0.85, (t) => (arm.rotation.z = -1 + t * 1.45))
+    await move(broken, [-4.8, 0, 0], 0.65)
+    await tween(0.85, (t) => {
       arm.rotation.z = 0.45 - 0.36 * t
       broken.rotation.z = 0.29 * t
       broken.position.y = 0.46 * t
@@ -1278,7 +1437,7 @@ export function startJob(
     vehicle.attach(broken)
     await drive('维修厂', -2, true)
     spot.attach(broken)
-    await operate('放下小车', '↓', tip, 1, (t) => {
+    await tween(0.85, (t) => {
       arm.rotation.z = 0.09 + 0.36 * t
       broken.rotation.z = 0.29 * (1 - t)
       broken.position.y = 0.46 * (1 - t)
@@ -1292,12 +1451,14 @@ export function startJob(
     spot.attach(tire)
     const target = tire.position.toArray()
     tire.position.set(-2.5, 0.7, 4)
-    await drag('装轮胎', tire, target)
+    prompt('换个新轮胎！')
+    await move(tire, target, 0.85)
     auto.model.attach(tire)
     tire.position.copy(socket)
     tick = undefined
     light.visible = false
-    await action('试一试')
+    tone(820)
+    await tween(0.6, (t) => (arm.rotation.z = 0.45 - t * 1.45))
     await tween(1.4, (t) => {
       broken.position.x = -4.8 - 5.2 * t
       auto.roll(-5.2 * t)
@@ -1385,7 +1546,7 @@ export function startJob(
         redLight = isRed
       }
       if (round) {
-        await action('下个路口')
+        prompt('去下个路口啦！')
         const from = vehicle.position.x
         await tween(5, (t) => {
           vehicle.position.x = from + (origin - 8 - from) * t
@@ -1399,46 +1560,36 @@ export function startJob(
       }
       await choose('有人等着过马路', ['红灯停'], [group(signal, 0, 2, 0)])
       light(true)
-      await action('让人先走', '小动物走斑马线')
+      prompt('小动物走斑马线')
       await tween(3, (t) => {
         walker.position.z = side * (6.3 - 12.6 * t)
         walker.position.y = 0.33 + 0.12 * Math.abs(Math.sin(t * 10 * Math.PI))
         if (companion) companion.position.z = side * (7.65 - 12.6 * t)
       })
       if (companion) await move(companion, [4.35, 0.33, -side * 6.35], 0.42)
-      async function release(verticalFirst: boolean) {
-        const hint = verticalFirst
-          ? round
-            ? '轮到小汽车啦'
-            : '让救援车先走'
-          : round
-            ? '警车要去帮忙，让它先走吧'
-            : '轮到警车啦'
+      const emergencyVertical = round === 0
+      async function release(isVertical: boolean) {
+        siren = !emergencyVertical && !isVertical
         if (lesson) {
-          if (verticalFirst) await action('让救援车先走', '让救援车先过路口吧')
-          else
-            await choose(
-              '路口空了，让小车往右开吧',
-              ['绿灯行'],
-              [group(signal, 0, 2, 0)],
-            )
-        } else {
-          siren = !!round && !verticalFirst
-          let cue = hint
+          prompt(isVertical ? '让救援车先过路口吧' : '绿灯亮了，小车可以走啦')
+        } else if (isVertical === emergencyVertical) {
+          let cue = isVertical ? '让救援车先走' : '警车要去帮忙，让它先走吧'
           while (
             (await choose(
               cue,
               ['→ 往右开', '↑ 往上开'],
               undefined,
-              Number(verticalFirst),
+              Number(isVertical),
               trafficLights,
-            )) !== Number(verticalFirst)
+            )) !== Number(isVertical)
           ) {
             tone(420)
-            cue = verticalFirst ? '点向上的箭头' : '点向右的箭头'
+            cue = isVertical ? '点向上的箭头' : '点向右的箭头'
           }
+        } else {
+          prompt(isVertical ? '轮到小汽车啦' : '轮到警车啦')
         }
-        if (verticalFirst) {
+        if (isVertical) {
           verticalRed.visible = false
           verticalGreen.visible = true
           if (!round) effect(8, 'work')
@@ -1460,8 +1611,8 @@ export function startJob(
           light(true)
         }
       }
-      await release(!round)
-      await release(!!round)
+      await release(emergencyVertical)
+      await release(!emergencyVertical)
       tick = undefined
       emergency.visible = false
       if (!lesson && !round) {
@@ -1527,7 +1678,7 @@ export function startJob(
         view.offset = -bays[vacant].position.x * t
         truck.model.rotation.y = (Math.PI / 2) * (1 + t)
       })
-      await action('熄火', '车停好了，关掉发动机')
+      tone(780)
     }
   }
   async function run() {

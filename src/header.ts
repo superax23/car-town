@@ -1,25 +1,87 @@
+import { version } from '../package.json'
 import { icon } from './icons'
 import './header.css'
 
 const title = document.querySelector<HTMLElement>('#scene-title')!
-const heading = title.parentElement!
 const back = document.querySelector<HTMLButtonElement>('#home')!
+const settings = document.querySelector<HTMLButtonElement>('#settings')!
+const menu = document.querySelector<HTMLDialogElement>('#settings-menu')!
 back.innerHTML = icon('back')
+settings.innerHTML = icon('settings')
+
+export function setupSettings(openFamily: () => void) {
+  const about = document.querySelector<HTMLDialogElement>('#about')!
+  const full = document.querySelector<HTMLButtonElement>('#full')!
+  const notice = document.querySelector<HTMLElement>('#fullscreen-notice')!
+
+  settings.onclick = () => {
+    updateFullscreen()
+    menu.showModal()
+    settings.setAttribute('aria-expanded', 'true')
+  }
+  menu.onclose = () => settings.setAttribute('aria-expanded', String(menu.open))
+  for (const dialog of [menu, about]) {
+    dialog.onclick = (event) => {
+      if (event.target === dialog) dialog.close()
+    }
+  }
+
+  function updateFullscreen() {
+    const active = !!document.fullscreenElement
+    full.innerHTML = icon(active ? 'small' : 'full') + '全屏'
+    full.setAttribute('aria-checked', String(active))
+    full.disabled = !active && !document.fullscreenEnabled
+    notice.textContent = full.disabled ? '当前浏览器暂不支持全屏' : ''
+    notice.hidden = !full.disabled
+  }
+  updateFullscreen()
+  document.addEventListener('fullscreenchange', () => {
+    updateFullscreen()
+    // Entering fullscreen puts the page above an already open modal.
+    if (document.fullscreenElement && menu.open) {
+      menu.close()
+      menu.showModal()
+      full.focus()
+    }
+  })
+  let changingFullscreen = false
+  full.onclick = async () => {
+    if (changingFullscreen) return
+    changingFullscreen = true
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen()
+      else await document.documentElement.requestFullscreen()
+    } catch {
+      notice.textContent = '当前浏览器无法切换全屏'
+      notice.hidden = false
+    } finally {
+      changingFullscreen = false
+    }
+  }
+
+  document.querySelector<HTMLButtonElement>('#family-entry')!.onclick = () => {
+    menu.close()
+    openFamily()
+  }
+  about.querySelector('.about-car')!.innerHTML = icon('logo')
+  about.querySelector('#version')!.textContent = '版本 ' + version
+  about.querySelector('button')!.onclick = () => about.close()
+  document.querySelector<HTMLButtonElement>('#about-entry')!.onclick = () => {
+    menu.close()
+    about.showModal()
+  }
+}
 
 export function setHeader(name: string, returnTo: string, goBack: () => void) {
-  heading.removeAttribute('tabindex')
-  heading.removeAttribute('aria-description')
+  if (menu.open) menu.close()
+  settings.hidden = true
   title.textContent = name
   back.hidden = false
   back.setAttribute('aria-label', returnTo)
   back.onclick = goBack
 }
 export function townHeader() {
-  heading.tabIndex = 0
-  heading.setAttribute(
-    'aria-description',
-    '长按标题或按住回车键 1.5 秒进入家长中心',
-  )
+  settings.hidden = false
   title.textContent = '汽车小镇'
   back.hidden = true
   back.onclick = null
@@ -31,6 +93,7 @@ export function rememberHeader() {
   const handler = back.onclick
   return () => {
     title.textContent = name
+    settings.hidden = true
     back.hidden = false
     back.setAttribute('aria-label', label)
     back.onclick = handler

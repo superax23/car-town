@@ -38,6 +38,19 @@
   border-radius: 25px;
   padding: 6px 10px;
 }
+@media (max-height: 480px) {
+  #transit .passenger-stops {
+    font-size: clamp(14px, 4vh, 18px);
+    padding: 2px 7px;
+    border-width: 2px;
+  }
+  #transit .passenger-stops span {
+    padding: 2px 6px;
+  }
+  #transit .passenger-stops > svg {
+    width: 1.55em;
+  }
+}
 .ride-actions {
   bottom: max(5vh, env(safe-area-inset-bottom));
   font-size: clamp(20px, 4vmin, 30px);
@@ -73,13 +86,35 @@
 #transit .ride-marker {
   position: absolute;
   transform: translate(-50%, -50%);
-  width: clamp(42px, 11vw, 56px);
-  aspect-ratio: 1;
+  width: clamp(44px, 13vmin, 82px);
+  height: clamp(56px, 18vmin, 104px);
   padding: 0;
-  font-size: 28px;
-  background: #2ba890;
-  box-shadow: 0 4px #16576c;
-  color: white;
+  border: none;
+  border-radius: 12px;
+  background: transparent;
+  box-shadow: none;
+}
+#transit .ride-marker::before {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border-radius: 12px;
+  border: 3px solid #fff;
+  box-shadow:
+    0 0 0 3px #ffb619,
+    inset 0 0 0 2px #ffbf1b;
+}
+#transit .ride-marker.seat {
+  width: clamp(36px, 11.7vmin, 80px);
+  height: clamp(44px, 12vmin, 84px);
+}
+#transit .ride-marker.seat::before {
+  inset: 20% 12%;
+  border-radius: 35%;
+  background: #ffe58647;
+  box-shadow:
+    0 0 0 3px #ffb619,
+    0 3px 6px #674b1975;
 }
 @media (max-width: 355px) {
   #transit button {

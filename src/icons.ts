@@ -10,6 +10,10 @@ const drawings: Record<string, string> = {
   horn: `<g transform="rotate(-19 24 24)"><path fill="#f24c4c" d="M21 31Q32 46 13 40L8 28l8-4Z"/><circle cx="11" cy="24" r="9" fill="#ff5e57"/><path fill="#ffe069" d="M16 19Q27 19 35 9v30Q27 29 16 29Z"/><rect x="33" y="8" width="5" height="31" rx="2" fill="#fff6e4"/><path d="M43 17l3-2m-3 9h4m-4 7 3 2"/></g>`,
   wash: `<g transform="rotate(-15 24 26)"><rect x="4" y="16" width="38" height="25" rx="7" fill="#ffb22b"/><rect x="4" y="14" width="38" height="19" rx="6" fill="#ffe35f"/><path fill="#fff" d="M8 20A6 6 0 0 1 13 9a8 8 0 0 1 15 1 6 6 0 1 1 4 10v5a3 3 0 0 1-6 0v-6Q16 23 8 20Z"/><path d="M11 26h1m6 2h1m16-5h1"/></g><circle fill="white" cx="40" cy="6" r="4"/>`,
   drive: `<circle cx="24" cy="24" r="20" fill="#24415c"/><circle cx="24" cy="24" r="14" fill="#8bdcf9"/><path fill="white" d="M9 19q15 4 30 0v6Q28 25 28 39h-8Q20 25 9 25Z"/><circle cx="24" cy="25" r="6" fill="#ffb326"/>`,
+  settings: `<g stroke="currentColor" stroke-width="8">
+    <circle cx="24" cy="24" r="12"/>
+    <path d="M24 5v4m0 30v4M5 24h4m30 0h4M10.6 10.6l2.8 2.8m21.2 21.2 2.8 2.8m0-26.8-2.8 2.8M13.4 34.6l-2.8 2.8"/>
+  </g>`,
   sound:
     '<path d="M6 18h8L26 8v32L14 30H6Z" fill="currentColor"/><path d="M32 16q7 8 0 16M38 10q12 14 0 28"/>',
   mute: '<path d="M6 18h8L26 8v32L14 30H6Z" fill="currentColor"/><path d="m33 18 11 12m0-12L33 30"/>',

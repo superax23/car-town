@@ -53,7 +53,7 @@ const names: Record<string, string> = {
   车窗: 'window',
   后备箱: 'bag',
   完成: 'ok',
-  补路坑: 'road',
+  拼小路: 'road',
   拼化石: 'match',
   升梯: 'up',
   警灯: 'siren',

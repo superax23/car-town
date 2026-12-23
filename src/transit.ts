@@ -6,7 +6,14 @@ import type { vehicleSound } from './sounds'
 import { startHarbor } from './harbor'
 import { icon } from './icons'
 import { startJob, isJob } from './cityJobs'
-import { cityWorld, blockLength, stopZ, curbZ, facePoint } from './cityWorld'
+import {
+  cityWorld,
+  blockLength,
+  stopZ,
+  curbZ,
+  facePoint,
+  walkTo,
+} from './cityWorld'
 import { setHeader } from './header'
 import { fleet } from './fleet'
 import { travel } from './condition'
@@ -76,7 +83,7 @@ export function setupTransit(
     )
     ui.hidden = false
     const route = document.createElement('div')
-    route.className = 'route-strip'
+    route.className = 'route-strip passenger-stops'
     const controls = document.createElement('div')
     controls.className = 'ride-actions'
     ui.append(route, controls)
@@ -116,12 +123,14 @@ export function setupTransit(
               : []
       return kinds.map((kind, j) => {
         const rider = world.person(kind)
+        // Preserve heading across the scene/vehicle parent change at a seat.
+        rider.actor.rotation.order = 'YXZ'
         rider.actor.position.set(
-          blockLength * (i + 1) + world.doorX + (i > 0 ? 1.15 : 0) + j * 1.2,
+          blockLength * (i + 1) + world.doorX + 1.17 + j * 1.25,
           0.21,
           6.85,
         )
-        facePoint(rider.actor, blockLength * (i + 1) + world.doorX, curbZ)
+        facePoint(rider.actor, blockLength * (i + 1) + world.doorX, 7.45)
         return {
           ...rider,
           slot: -1,
@@ -129,16 +138,13 @@ export function setupTransit(
         }
       })
     })
-    const { part, group, vehicle, scene } = world
+    const { part, group, vehicle, scene, trunk } = world
     const taxiBag = group(scene, blockLength - 2.5, 0.67, 7.45)
     taxiBag.visible = taxi
     part(taxiBag, 'round', 0xef7053, 0, 0, 0, 0.98, 0.86, 0.54)
     part(taxiBag, 'round', 0x754822, 0, 0.49, 0, 0.42, 0.16, 0.19)
     for (const side of [-1, 1])
       part(taxiBag, 'box', 0xffdb6c, side * 0.3, 0, 0, 0.08, 0.88, 0.56)
-    const trunk = group(vehicle, -2.91, 1.83, 0)
-    trunk.visible = taxi
-    part(trunk, 'round', 0xffae20, 0, -0.52, 0, 0.14, 1.06, 2.37)
     const sign = group(vehicle, 2.98, 2.15, 1.65)
     part(sign, 'wheel', 0xff4942, 0, 0, 0, 1.45, 0.14, 1.45).rotation.x =
       Math.PI / 2
@@ -146,11 +152,11 @@ export function setupTransit(
     sign.visible = false
     const teacher = school ? world.person(5).actor : undefined
     if (teacher) {
-      const gate = group(scene, blockLength * stops.length + 2.2, 0.2, 9.65)
+      const gate = group(scene, blockLength * stops.length + 2.2, 0.2, 8.95)
       for (const side of [-1, 1])
         part(gate, 'round', 0x16ad9d, side * 1.25, 1.25, 0, 0.38, 2.5, 0.46)
       part(gate, 'round', 0xffbb35, 0, 2.54, 0, 3.32, 0.46, 0.54)
-      teacher.position.set(blockLength * stops.length - 2.7, 0.2, 7.44)
+      teacher.position.set(blockLength * stops.length - 0.32, 0.2, 7.65)
       teacher.scale.setScalar(1.3)
       facePoint(teacher, blockLength * stops.length + world.exitX, curbZ)
     }
@@ -170,54 +176,32 @@ export function setupTransit(
     const wiper = group(vehicle, taxi ? 2.88 : 4.34, 1.82, 0.4)
     part(wiper, 'round', 0x233651, 0, 0.5, 0, 0.1, 1, 0.12)
     let wiping = 0
-    let bagLoaded = false
-    function luggage() {
-      clear()
-      const load = !bagLoaded
-      say('打开后备箱')
-      button('打开后备箱', () =>
-        animate(
-          0.7,
-          (t) => (trunk.rotation.z = -t * 1.55),
-          () => {
-            const text = load ? '放行李' : '取行李'
-            say(text)
-            button(text, () => {
-              scene.attach(taxiBag)
-              const start = taxiBag.position.clone()
-              const end = start
-                .clone()
-                .set(pos.x - 2.5, load ? 1.32 : 0.67, load ? pos.z : 7.45)
-              animate(
-                1.4,
-                (t) => {
-                  taxiBag.position.lerpVectors(start, end, t)
-                  taxiBag.position.y += Math.sin(t * Math.PI) * 0.94
-                  taxiBag.position.x -= Math.sin(t * Math.PI)
-                },
-                () => {
-                  bagLoaded = load
-                  if (load) vehicle.attach(taxiBag)
-                  animate(
-                    0.7,
-                    (t) => (trunk.rotation.z = -1.55 * (1 - t)),
-                    service,
-                  )
-                },
-              )
-            })
-          },
-        ),
-      )
+    async function luggage(load: boolean) {
+      say(load ? '放好行李' : '取出行李')
+      await play(0.48, (t) => (trunk.rotation.z = -t * 1.55))
+      scene.attach(taxiBag)
+      const start = taxiBag.position.clone()
+      const end = start
+        .clone()
+        .set(
+          pos.x - (load ? 2.15 : 2.5),
+          load ? 1.54 : 0.67,
+          load ? pos.z : 7.45,
+        )
+      await play(1.12, (t) => {
+        taxiBag.position.lerpVectors(start, end, t)
+        taxiBag.position.y += Math.sin(t * Math.PI) * 0.78
+        taxiBag.position.x -= Math.sin(t * Math.PI) * 1.38
+      })
+      if (load) vehicle.attach(taxiBag)
+      await play(0.48, (t) => (trunk.rotation.z = -1.55 * (1 - t)))
     }
     type Rider = (typeof queue)[number][number]
     const onboard: Rider[] = []
     let waving = taxi ? queue[0][0] : undefined
-    let fareChosen = false
     let station = 0,
       time = 0,
       door = 0,
-      inside = false,
       red = false
     let motion: Motion | undefined
     let speed = 1
@@ -238,21 +222,18 @@ export function setupTransit(
         if (node.isConnected) run()
       }
       controls.append(node)
-      if (label === '开门' || label === '关门') {
-        marker(label, [pos.x + world.doorX, 1.85, pos.z + 1.42], run)
-      }
-      if (label === '打开后备箱')
-        marker(label, [pos.x - 2.58, 1.65, pos.z], run)
-      if (label === '系安全带') {
-        const last = onboard.at(-1)!
-        marker(label, [pos.x + world.seats[last.slot], 2, pos.z], run)
+      if (label === '开门') {
+        const doorX = onboard.some((rider) => rider.leave === station)
+          ? world.exitX
+          : world.doorX
+        marker(label, [pos.x + doorX, 1.85, pos.z + 1.42], run)
       }
       return node
     }
     function marker(label: string, point: Point, run: () => void) {
-      const node = button('↓', run)
+      const node = button('', run)
       node.className = 'ride-marker'
-      if (label.startsWith('座位')) node.classList.add('seat')
+      node.classList.add(label.startsWith('座位') ? 'seat' : 'door-hit')
       node.setAttribute('aria-label', label)
       ui.append(node)
       markers.push({ node, point })
@@ -269,206 +250,175 @@ export function setupTransit(
       clear()
       motion = { duration, pose, finish, elapsed: 0 }
     }
-    function walk(r: Rider, path: Point[], done: () => void) {
-      const start = r.actor.position.clone()
-      const end = path.shift()
-      if (!end) {
-        done()
-        return
-      }
-      facePoint(r.actor, end[0], end[2])
-      const length = start.distanceTo(r.actor.position.clone().set(...end))
-      animate(
-        Math.max(0.2, length / 3.4),
-        (t) => {
-          r.actor.position.set(...end).lerp(start, 1 - t)
-          if (teacher && station === stops.length - 1)
-            facePoint(teacher, r.actor.position.x, r.actor.position.z)
-          r.feet.forEach(
-            (foot, i) =>
-              (foot.position.z =
-                (i ? 1 : -1) * 0.14 * Math.sin(t * Math.PI * 4)),
-          )
-        },
-        () => walk(r, path, done),
+    function play(seconds: number, pose: Motion['pose']) {
+      return new Promise<void>((resolve) =>
+        animate(seconds, (t) => pose(smooth(t)), resolve),
       )
     }
-    function aisle(): Point {
-      return [pos.x + world.doorX, 1.08, stopZ + 0.66]
+    async function walk(rider: Rider, path: Point[]) {
+      for (const end of path) {
+        const start = rider.actor.position
+        const distance = Math.hypot(
+          end[0] - start.x,
+          end[1] - start.y,
+          end[2] - start.z,
+        )
+        if (distance < 0.02) continue
+        const stride = walkTo(rider, end)
+        await play(Math.max(0.29, distance / 3.6), (t) => {
+          stride(t)
+          if (teacher && station === stops.length - 1)
+            facePoint(teacher, rider.actor.position.x, rider.actor.position.z)
+        })
+      }
     }
-    function step(): Point {
-      return [pos.x + world.doorX, 0.7, curbZ]
-    }
-    function sidewalk(): Point {
-      return [pos.x + world.doorX, 0.21, curbZ + 0.65]
-    }
-    function chooseSeat(r: Rider) {
-      inside = true
+    function chooseSeat() {
       prompt('选个空座位')
-      world.seats.forEach((x, slot) => {
-        if (onboard.some((p) => p.slot === slot)) return
-        marker('座位' + (slot + 1), [pos.x + x, 1.58, pos.z - 0.5], () => {
-          walk(
-            r,
-            [
-              [pos.x + x, 1.08, pos.z + 0.66],
-              [pos.x + x, 1.41, pos.z - 0.5],
-            ],
-            () => {
-              r.slot = slot
-              world.vehicle.attach(r.actor)
-              r.actor.rotation.y = Math.PI / 2
-              onboard.push(r)
-              tone(720)
-              if (!school) return service()
-              say('系好安全带')
-              button('系安全带', () => {
-                const belt = world.belt.clone()
-                world.vehicle.add(belt)
-                belt.position.set(x, 1.93, -0.04)
-                belt.rotation.z = 0.69
-                belt.visible = true
-                belt.name = 'belt' + slot
-                tone(950)
-                service()
-              })
-            },
-          )
+      return new Promise<number>((resolve) => {
+        world.seats.forEach((x, slot) => {
+          if (onboard.some((p) => p.slot === slot)) return
+          marker('座位' + (slot + 1), [pos.x + x, 1.45, pos.z - 0.5], () => {
+            clear()
+            resolve(slot)
+          })
         })
       })
     }
-    let exited = 0
-    function service() {
-      clear()
-      inside = false
-      if (taxi && bagLoaded === (station === 1)) return luggage()
-      const leaving = onboard.find((p) => p.leave === station)
-      if (leaving) {
-        const label = '请' + leaving.name + '下车'
-        say(label)
-        button(label, () => {
-          inside = true
-          const x = world.seats[leaving.slot]
-          world.vehicle
-            .getObjectByName('belt' + leaving.slot)
-            ?.removeFromParent()
-          world.vehicle.parent!.attach(leaving.actor)
-          onboard.splice(onboard.indexOf(leaving), 1)
-          const exitX = pos.x + world.exitX
-          walk(
-            leaving,
-            [
-              [pos.x + x, 1.08, pos.z + 0.66],
-              [exitX, 1.08, stopZ + 0.66],
-            ],
-            () => {
-              inside = false
-              walk(
-                leaving,
-                [
-                  [exitX, 0.7, curbZ],
-                  [exitX, 0.21, curbZ + 0.65],
-                  [pos.x - 2 + exited++ * 1.2, 0.21, 6.87],
-                ],
-                () => {
-                  leaving.actor.scale.setScalar(1)
-                  facePoint(leaving.actor, pos.x, pos.z)
-                  if (taxi) waving = leaving
-                  if (school) {
-                    say('跟老师进校园')
-                    walk(
-                      leaving,
-                      [
-                        [pos.x + 2.25, 0.21, 8.23],
-                        [pos.x + 2.25, 0.21, 10.42],
-                        [pos.x + (exited === 1 ? 0.55 : 3.95), 0.21, 10.55],
-                      ],
-                      () => {
-                        facePoint(
-                          leaving.actor,
-                          teacher!.position.x,
-                          teacher!.position.z,
-                        )
-                        service()
-                      },
-                    )
-                  } else service()
-                },
-              )
-            },
-          )
-        })
-        return
+    async function board(rider: Rider) {
+      const x = pos.x + world.doorX
+      if (waving) {
+        waving.arms[1].rotation.z = 0
+        waving = undefined
       }
-      const next = queue[station].shift()
-      if (next) {
-        const label = '请' + next.name + '上车'
-        say(label)
-        const board = () => {
-          if (waving) {
-            waving.arms[1].rotation.z = 0
-            waving = undefined
-          }
-          walk(next, [sidewalk(), step()], () => {
-            next.actor.scale.setScalar(0.8)
-            walk(next, [aisle()], () => chooseSeat(next))
-          })
-        }
-        button(label, board)
-        marker(
-          next.name,
-          next.actor.position.clone().setY(2.8).toArray(),
-          board,
+      say(rider.name + '上车啦')
+      await walk(rider, [
+        [x, 0.21, curbZ + 0.8],
+        [x, 0.65, stopZ + 1.57],
+        [x, 1.11, stopZ + 0.66],
+      ])
+      facePoint(rider.actor, pos.x + world.doorX - 1, pos.z + 1.62)
+      const slot = taxi ? 0 : await chooseSeat()
+      const seatX = world.seats[slot]
+      await walk(rider, [
+        [pos.x + seatX, 1.11, pos.z + 0.66],
+        [pos.x + seatX, 1.41, pos.z - 0.5],
+      ])
+      rider.slot = slot
+      vehicle.attach(rider.actor)
+      const startAngle = rider.actor.rotation.y
+      const turn = Math.PI * 0.2 - startAngle
+      await play(0.38, (t) => {
+        rider.actor.rotation.y =
+          startAngle + Math.atan2(Math.sin(turn), Math.cos(turn)) * t
+        rider.actor.position.y = 1.41 - 0.16 * t
+        rider.actor.scale.setScalar(1 - 0.19 * t)
+        for (const foot of rider.feet) foot.position.z = 0.34 * t
+      })
+      onboard.push(rider)
+      tone(720)
+      if (school) {
+        say('系好安全带')
+        const belt = world.belt.clone()
+        vehicle.add(belt)
+        belt.position.set(seatX, 1.7, -0.09)
+        belt.rotation.z = 0.69
+        belt.visible = true
+        belt.name = 'belt' + slot
+        await play(0.55, (t) => (belt.scale.y = 0.79 * t))
+        tone(950)
+      }
+    }
+    async function getOff(rider: Rider, index: number) {
+      say(rider.name + '下车啦')
+      vehicle.getObjectByName('belt' + rider.slot)?.removeFromParent()
+      await play(0.3, (t) => {
+        rider.actor.position.y = 1.25 + 0.16 * t
+        rider.actor.scale.setScalar(0.81 + 0.19 * t)
+        for (const foot of rider.feet) foot.position.z = 0.34 * (1 - t)
+      })
+      scene.attach(rider.actor)
+      const x = pos.x + world.exitX
+      await walk(rider, [
+        [pos.x + world.seats[rider.slot], 1.11, pos.z + 0.66],
+        [x, 1.11, stopZ + 0.66],
+        [x, 0.65, stopZ + 1.57],
+        [x, 0.21, curbZ + 0.83],
+      ])
+      if (school) {
+        if (!index) say('跟老师进校园')
+        await walk(rider, [
+          [pos.x + 2.2, 0.21, 8.35],
+          [pos.x + 2.2, 0.21, 9.82],
+          [pos.x + (index === 0 ? 0.48 : 3.89), 0.21, 9.82],
+        ])
+        facePoint(rider.actor, teacher!.position.x, teacher!.position.z)
+      } else {
+        await walk(rider, [
+          [pos.x + (taxi ? -1.05 : 0.8 - index * 1.32), 0.21, 7.05],
+        ])
+        facePoint(
+          rider.actor,
+          pos.x + 1.4,
+          station === stops.length - 1 ? 9 : pos.z,
         )
-        return
+        if (taxi) waving = rider
       }
-      if (taxi && station === 0 && !fareChosen) {
-        const symbols: Record<string, string> = {
-          游乐园: '🎡',
-          医院: '🏥',
-          超市: '🛒',
-        }
-        const wish = '我想去' + destination
-        say(wish)
-        route.textContent = symbols[destination] + ' ' + wish
-        const options = [
-          destination,
-          ...fares.filter((name) => name !== destination).slice(0, 1),
-        ]
-        if (Math.random() < 0.5) options.reverse()
+    }
+    function chooseFare() {
+      const symbols: Record<string, string> = {
+        游乐园: '🎡',
+        医院: '🏥',
+        超市: '🛒',
+      }
+      const wish = '我想去' + destination
+      say(wish)
+      route.textContent = symbols[destination] + ' ' + wish
+      const options = [
+        destination,
+        ...fares.filter((name) => name !== destination).slice(0, 1),
+      ]
+      if (Math.random() < 0.5) options.reverse()
+      return new Promise<void>((resolve) => {
         for (const name of options) {
           button(symbols[name] + ' ' + name, () => {
             if (name !== destination) {
               say(wish)
               return
             }
-            fareChosen = true
-            route.textContent = symbols[destination] + ' ' + destination
+            clear()
             tone(800)
-            service()
+            resolve()
           })
         }
-        return
-      }
-      say('关好车门')
-      button('关门', () => {
-        describe(say, 'Close')
-        animate(
-          0.72,
-          (t) => (door = 1 - t),
-          () => {
-            sign.visible = false
-            if (++station < stops.length) return ready()
-            travel(id, false)
-            tone(660)
-            tone(880, 0.25, 0.18)
-            const task = taxi ? 'taxi' : school ? 'school' : 'bus'
-            const variant = taxi ? fares.indexOf(destination) : Number(blueBus)
-            say(finishTrip(task, variant, route))
-            button('再玩一次', () => open(key))
-          },
-        )
       })
+    }
+    async function service() {
+      // A single open-door action starts the entire stop. The same riders
+      // walk from their seats to the curb before the waiting queue moves.
+      if (taxi && station === 0) await luggage(true)
+      const leaving = onboard.filter((rider) => rider.leave === station)
+      for (const [index, rider] of leaving.entries()) {
+        onboard.splice(onboard.indexOf(rider), 1)
+        await getOff(rider, index)
+      }
+      if (taxi && station === 1) await luggage(false)
+      for (const rider of queue[station]) await board(rider)
+      if (taxi && station === 0) await chooseFare()
+      describe(say, 'Close')
+      await play(0.85, (t) => (door = 1 - t))
+      if (waving) {
+        waving.arms[1].rotation.z = 0
+        waving = undefined
+      }
+      sign.visible = false
+      if (++station < stops.length) return ready()
+      travel(id, false)
+      tone(660)
+      tone(880, 0.25, 0.18)
+      const task = taxi ? 'taxi' : school ? 'school' : 'bus'
+      const variant = taxi ? fares.indexOf(destination) : Number(blueBus)
+      say(finishTrip(task, variant, route))
+      button('再玩一次', () => open(key))
     }
     function drivingControls() {
       controls.classList.add('moving-controls')
@@ -510,7 +460,6 @@ export function setupTransit(
       })
     }
     function ready() {
-      exited = 0
       clear()
       route.replaceChildren()
       const icons: Record<string, string> = {
@@ -531,7 +480,7 @@ export function setupTransit(
           return
         const node = document.createElement('span')
         node.textContent =
-          taxi && !fareChosen && i === 1
+          taxi && station === 0 && i === 1
             ? '目的地？'
             : (i < station ? '✓' : icons[s]) + s
         if (i === station) node.className = 'current'
@@ -580,7 +529,7 @@ export function setupTransit(
                   say('到' + stops[station] + '了，车停稳了，打开车门吧')
                   button('开门', () => {
                     describe(say, 'Open')
-                    animate(0.75, (t) => (door = t), service)
+                    animate(0.95, (t) => (door = smooth(t)), service)
                   })
                 })
               },
@@ -605,13 +554,14 @@ export function setupTransit(
         }
       }
       if (waving) {
-        facePoint(waving.actor, pos.x + world.doorX, pos.z)
+        if (station === 0)
+          facePoint(waving.actor, blockLength + world.doorX, 7.45)
         waving.arms[1].rotation.z = 2.24 + Math.sin(time * 8) * 0.52
       }
       indicator.visible = turning && Math.sin(time * 13) > 0
       wiping = Math.max(0, wiping - dt)
       wiper.rotation.x = Math.sin(wiping * Math.PI * 2.5) * 0.9
-      world.draw(time, door, inside, red)
+      world.draw(time, door, red)
       for (const { node, point } of markers) {
         const [x, y] = world.project(...point)
         node.style.left = x + 'px'

@@ -710,11 +710,13 @@ export function createCar(canvas: HTMLCanvasElement) {
     model.scale.setScalar(
       [6, 7, 9, 10, 12, 13, 14, 18].includes(id) ? 0.79 : 0.89,
     )
+    const clonedBody = model.children[group.children.indexOf(body)]
     const tires = wheels.map(
       (wheel) => model.children[group.children.indexOf(wheel)],
     )
     return {
       model,
+      equipment: clonedBody.children[body.children.indexOf(equipment[id])],
       roll(distance: number) {
         for (const tire of tires) tire.rotation.x = distance * 2
       },

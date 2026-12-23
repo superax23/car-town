@@ -17,7 +17,9 @@
   position: relative;
   width: var(--head-size);
   border-width: 2px;
-  box-shadow: 0 3px #3e9fcf, 0 4px 7px #0872ad36;
+  box-shadow:
+    0 3px #3e9fcf,
+    0 4px 7px #0872ad36;
 }
 /* Keep at least 44px of touch area even in short landscape layouts. */
 #scene-header .round::after {
@@ -55,6 +57,158 @@
 #scene-header:has(#home[hidden]) h1 {
   left: 0;
   translate: none;
+}
+#scene-header #settings[aria-expanded='true'] {
+  background: #ffdf78;
+}
+#settings-menu,
+#about {
+  color: #193f60;
+  padding: 0;
+  border: 0;
+  border-radius: 24px;
+  box-shadow:
+    0 5px #3285ae,
+    0 12px 26px #1243684d;
+  max-width: 94vw;
+  max-height: 90vh;
+}
+#settings-menu::backdrop {
+  background: #12395838;
+}
+#settings-menu {
+  --menu-top: calc(var(--head-y) + var(--head-size) + 13px);
+  position: fixed;
+  inset: var(--menu-top) max(3vw, env(safe-area-inset-right)) auto auto;
+  margin: 0;
+  width: clamp(204px, 54vw, 254px);
+  max-height: calc(100% - var(--menu-top) - env(safe-area-inset-bottom) - 14px);
+}
+.settings-list {
+  padding: 7px 10px;
+  background: #fffef5;
+}
+.settings-list button {
+  width: 100%;
+  min-height: clamp(46px, 7.2vh, 64px);
+  padding: 4px 10px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: clamp(17px, 2.4vh, 20px);
+  border-radius: 14px;
+  touch-action: manipulation;
+}
+.settings-list button + button {
+  border-top: 2px solid #e4f1f3;
+  border-radius: 0;
+}
+.settings-list button:focus-visible,
+#about button:focus-visible {
+  outline-offset: -3px;
+  outline-width: 3px;
+}
+.settings-list button:active {
+  transform: none;
+  background: #fff0b7;
+}
+.settings-list svg {
+  width: 1.5em;
+  height: 1.5em;
+  color: #22628c;
+}
+.settings-list button:disabled {
+  color: #536b7b;
+  cursor: default;
+}
+.settings-list button[aria-haspopup]::after {
+  content: '';
+  margin: 0 6px 0 auto;
+  width: 8px;
+  height: 8px;
+  border: solid #5687a0;
+  border-width: 3px 3px 0 0;
+  transform: rotate(45deg);
+}
+.settings-list [role='switch']::after {
+  content: '';
+  margin-left: auto;
+  flex: 0 0 42px;
+  height: 24px;
+  border-radius: 16px;
+  background: radial-gradient(
+      circle at 12px center,
+      white 9px,
+      transparent 10px
+    )
+    #8299aa;
+}
+.settings-list [role='switch'][aria-checked='true']::after {
+  background: radial-gradient(
+      circle at 30px center,
+      white 9px,
+      transparent 10px
+    )
+    #0a9974;
+}
+.settings-list [role='switch']:disabled::after {
+  opacity: 0.5;
+}
+#fullscreen-notice {
+  margin: 6px;
+  color: #884212;
+  font-size: 14px;
+  text-align: center;
+}
+#about::backdrop {
+  background: #10395994;
+}
+#about {
+  width: min(340px, 90vw);
+  text-align: center;
+}
+.about-card {
+  padding: 0 0 20px;
+}
+.about-card button {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 44px;
+  height: 44px;
+  background: #fffef5;
+  border-radius: 50%;
+  font-size: 27px;
+  line-height: 1;
+}
+.about-car {
+  background: linear-gradient(#83d8ff, #d4f6ff 78%, #a5e47c 78%);
+  border-bottom: 4px solid #86cb60;
+}
+.about-car svg {
+  display: block;
+  margin: auto;
+  width: clamp(76px, 18vh, 108px);
+  transform: translateY(4%);
+}
+#about h2 {
+  font-size: 25px;
+  margin: 12px 0 6px;
+}
+#version {
+  display: inline-block;
+  background: #e3f5fe;
+  color: #196691;
+  border-radius: 14px;
+  padding: 3px 14px;
+  margin: 0;
+  font-size: 16px;
+}
+.about-card p:last-child {
+  margin: 12px 24px 0;
+  font-size: 15px;
+  line-height: 1.55;
+  font-weight: 500;
 }
 #site .crew,
 #site .house-tools,
@@ -117,7 +271,6 @@ main #washMeter {
 }
 @media (max-aspect-ratio: 1/1) {
   #scene-header:has(#home:not([hidden])) h1 {
-    left: 44%;
     font-size: min(5.4vw, 4vh);
   }
   #site .site-name {

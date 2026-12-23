@@ -80,7 +80,7 @@ const gem =
   '<path d="M37 39 49 23H81L93 39 65 70Z" fill="#8a55ec"/><path fill="#d6baff" d="M37 39 49 23 55 39 65 23 75 39 81 23 93 39Z"/><path fill="#bc8bff" d="M55 39H75L65 70Z"/>'
 const car =
   '<g stroke="#274461" stroke-width="3"><path fill="#ff6951" d="M35 56 44 37Q47 31 54 31H76Q83 31 86 37L95 56Z"/><path fill="#9beaff" d="M45 53 52 38H78L85 53Z"/><rect x="30" y="49" width="70" height="24" rx="10" fill="#ff6641"/><path d="M39 71v6h9v-6m34 0v6h9v-6" stroke-width="6"/><path d="M57 61q8 9 16 0" fill="none"/></g><g fill="#fff8b4"><circle cx="42" cy="59" r="5"/><circle cx="88" cy="59" r="5"/></g>'
-function homeArt(home: House) {
+export function homeArt(home: House) {
   const [wall, roof, door] = home.colors
   const top = [
     'M7 38L65 3L123 38Z',

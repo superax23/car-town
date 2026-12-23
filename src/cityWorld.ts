@@ -13,6 +13,33 @@ export function facePoint(actor: T.Object3D, x: number, z: number) {
   if (Math.hypot(dx, dz) > 0.001) actor.rotation.y = Math.atan2(dx, dz)
 }
 
+// Play one leg of a walk in the actor's current parent coordinates.
+export function walkTo(
+  rider: ReturnType<CityKit['person']>,
+  destination: [number, number, number],
+) {
+  const { actor, feet, arms } = rider
+  const start = actor.position.clone()
+  const end = new T.Vector3(...destination)
+  const distance = start.distanceTo(end)
+  const strides = Math.max(1, Math.round(distance / 1.15))
+  const from = actor.rotation.y
+  const turn = Math.atan2(end.x - start.x, end.z - start.z) - from
+  const angle = Math.atan2(Math.sin(turn), Math.cos(turn))
+  return (t: number) => {
+    const swing = Math.sin(t * strides * Math.PI * 2)
+    actor.rotation.y = from + angle * T.MathUtils.smoothstep(t, 0, 0.38)
+    actor.position.lerpVectors(start, end, t)
+    actor.position.y += Math.abs(swing) * 0.055
+    feet.forEach((foot, i) => {
+      const step = i ? swing : -swing
+      foot.position.z = step * 0.16
+      foot.position.y = 0.14 + Math.max(0, step) * 0.1
+      arms[i].rotation.x = step * 0.5
+    })
+  }
+}
+
 export const blockLength = 54
 export const stopZ = 4
 export const curbZ = 5.5
@@ -296,7 +323,8 @@ export function cityWorld(
         2.9,
       )
     if (passengerRoute) {
-      const sign = group(street, origin - 3.7, 0.2, 6.45)
+      const sign = group(street, origin + (taxi ? 2.7 : -4.43), 0.2, 6.45)
+      sign.scale.setScalar(0.8)
       part(sign, 'wheel', ink, 0, 1.5, 0, 0.13, 3, 0.13)
       part(sign, 'round', cream, 0, 3, 0, 1.58, 1.62, 0.22)
       part(
@@ -441,22 +469,57 @@ export function cityWorld(
   const doorX = taxi ? -0.9 : 1.98
   const seats = taxi ? [-0.94] : [-3, -1.68, -0.36, 0.91]
   const cover = group(vehicle)
+  const cutawayMaterials = new Map<
+    T.MeshStandardMaterial,
+    T.MeshStandardMaterial
+  >()
   const panels: T.Group[] = []
-  const h = taxi ? 2.78 : 3.28
+  // Leave a clear sightline to the seated riders from the elevated curb view.
+  const roofY = taxi ? 3.56 : 3.84
+  const sillY = 1.78
+  const windowTop = roofY - 0.16
+  const windowHeight = windowTop - sillY
+  const windowY = sillY + windowHeight / 2
+  const trunk = group(vehicle, -width / 2, windowTop, 0)
   const exitX = id === 6 ? -1.96 : doorX
   if (passengerRoute) {
     part(vehicle, 'round', color, 0, 0.71, 0, width, 0.76, 2.8)
     part(vehicle, 'round', 0x415578, 0, 1, 0, width - 0.3, 0.1, 2.55)
-    part(vehicle, 'box', cream, doorX, 1.07, 0.88, 1.43, 0.06, 1.03)
+    part(vehicle, 'round', 0xffebbe, 0, 1.075, 0.66, width - 0.64, 0.06, 1.13)
     part(vehicle, 'round', color, 0, 1.48, -1.3, width - 0.2, 1.3, 0.19)
-    part(vehicle, 'round', glass, 0, 2.31, -1.3, width - 0.24, 1.2, 0.14)
-    part(cover, 'round', cream, 0, h, 0, width + 0.08, 0.38, 2.92)
-    part(cover, 'round', glass, 0, h + 0.22, 0, 2.28, 0.18, 1.6)
-    if (taxi) part(cover, 'round', orange, 0, h + 0.46, 0, 1.25, 0.52, 0.56)
+    part(
+      vehicle,
+      'round',
+      glass,
+      0,
+      windowY,
+      -1.3,
+      width - 0.24,
+      windowHeight,
+      0.14,
+    )
+    part(cover, 'round', cream, 0, roofY, 0, width + 0.08, 0.38, 2.92)
+    part(cover, 'round', glass, 0, roofY + 0.22, 0, 2.28, 0.18, 1.6)
+    if (taxi) part(cover, 'round', orange, 0, roofY + 0.46, 0, 1.25, 0.52, 0.56)
     for (const side of [-1, 1]) {
       const end = side * (width / 2 - 0.14)
-      part(vehicle, 'round', color, end, 1.31, 0, 0.31, 1.35, 2.7)
-      part(vehicle, 'round', glass, end, 2.33, 0, 0.3, h - 1.75, 2.64)
+      if (taxi && side < 0) {
+        part(trunk, 'round', color, 0, -windowHeight - 0.47, 0, 0.18, 0.94, 2.7)
+        part(
+          trunk,
+          'round',
+          glass,
+          0,
+          -windowHeight / 2,
+          0,
+          0.17,
+          windowHeight,
+          2.6,
+        )
+      } else {
+        part(vehicle, 'round', color, end, 1.31, 0, 0.31, 1.35, 2.7)
+        part(vehicle, 'round', glass, end, windowY, 0, 0.3, windowHeight, 2.64)
+      }
       part(
         vehicle,
         'round',
@@ -468,8 +531,9 @@ export function cityWorld(
         0.31,
         2.83,
       )
-      for (const z of [-1.13, 1.13]) {
-        wheel(vehicle, side * (width / 2 - 1.36), z)
+      for (const z of [-1.34, 1.34]) {
+        // Keep the tire clear of the step, even at the taxi's rear door.
+        wheel(vehicle, side * (taxi ? 2.2 : 3.24), z)
         part(
           vehicle,
           'ball',
@@ -483,12 +547,24 @@ export function cityWorld(
         )
       }
       for (const center of id === 6 ? [doorX, exitX] : [doorX]) {
-        const panel = group(vehicle)
+        const panel = group(cover)
         panels.push(panel)
         panel.userData.center = center
         panel.userData.side = side
-        part(panel, 'round', color, 0, 1.93, 1.395, 0.71, h - 1, 0.13)
-        part(panel, 'round', glass, 0, h - 0.79, 1.48, 0.54, 0.97, 0.08)
+        part(panel, 'round', color, 0, 1.29, 1.395, 0.71, 0.98, 0.13)
+        // Use an open window frame so a closed door doesn't hide the passenger.
+        for (const edge of [-0.32, 0.32])
+          part(
+            panel,
+            'box',
+            color,
+            edge,
+            windowY,
+            1.395,
+            0.07,
+            windowHeight,
+            0.13,
+          )
         part(panel, 'box', orange, -side * 0.23, 1.47, 1.49, 0.06, 0.45, 0.08)
       }
     }
@@ -501,15 +577,42 @@ export function cityWorld(
       part(cover, 'round', color, x, 1.29, 1.32, span, 0.97, 0.18)
       part(cover, 'box', school ? ink : cream, x, 1.49, 1.435, span, 0.17, 0.06)
     }
-    if (id === 6)
-      part(vehicle, 'round', orange, exitX, 0.63, 1.37, 1.46, 0.16, 0.29)
+    for (const center of new Set([doorX, exitX])) {
+      part(vehicle, 'round', orange, center, 0.57, 1.54, 1.46, 0.16, 0.62)
+      part(vehicle, 'round', orange, center, 1.11, 1.32, 1.44, 0.08, 0.17)
+    }
     for (const x of [...seats, width / 2 - 0.7]) {
       part(vehicle, 'round', 0x247498, x, 1.24, -0.5, 0.96, 0.33, 0.95)
       part(vehicle, 'round', 0x329cc1, x - 0.48, 1.65, -0.5, 0.18, 1.09, 0.95)
       if (Math.abs(x - 0.58 - exitX) > 0.7)
-        part(cover, 'box', color, x - 0.58, 2.37, 1.29, 0.13, h - 1.6, 0.16)
+        part(
+          cover,
+          'box',
+          color,
+          x - 0.58,
+          windowY,
+          1.29,
+          0.13,
+          windowHeight,
+          0.16,
+        )
     }
-    part(vehicle, 'round', orange, doorX, 0.63, 1.37, 1.46, 0.16, 0.29)
+    cutaway(cover)
+  }
+  function cutaway(shell: T.Group) {
+    // Only the near wall and roof fade. The rest of the town shares the
+    // original materials and must stay opaque.
+    shell.traverse((node) => {
+      if (!(node instanceof T.Mesh)) return
+      const original = node.material
+      if (!cutawayMaterials.has(original)) {
+        const material = original.clone()
+        material.transparent = true
+        material.color = original.color
+        cutawayMaterials.set(original, material)
+      }
+      node.material = cutawayMaterials.get(original)!
+    })
   }
   function person(kind: number, headOnly = false) {
     const actor = group(scene)
@@ -596,12 +699,7 @@ export function cityWorld(
     vehicle.position.copy(parked)
     scene.add(vehicle)
   }
-  function draw(
-    time: number,
-    door: number,
-    interior: boolean,
-    redLight: boolean,
-  ) {
+  function draw(time: number, door: number, redLight: boolean) {
     if (map?.active) {
       const roll = -map.distance / 0.52
       wheels.forEach((wheel) => (wheel.rotation.z = roll))
@@ -614,7 +712,12 @@ export function cityWorld(
         (panel.position.x =
           panel.userData.center + panel.userData.side * (0.37 + door * 0.76)),
     )
-    cover.visible = !interior
+    const inside = T.MathUtils.smoothstep(door, 0.32, 1)
+    cutawayMaterials.forEach((material) => {
+      material.visible = inside < 1
+      material.opacity = 1 - inside
+      material.depthWrite = inside === 0
+    })
     wheels.forEach((wheel) => (wheel.rotation.z = -x / 0.52))
     lights.forEach((light, i) => {
       light.material =
@@ -633,11 +736,18 @@ export function cityWorld(
     })
     spinning.forEach((wheel) => (wheel.rotation.z = time * 0.25))
     const aspect = innerWidth / innerHeight
-    const w = !passengerRoute
-      ? Math.max(view.width, aspect * view.width * 0.96)
-      : interior
-        ? Math.max(10, 7.1 * aspect)
-        : Math.max(13, 12.5 * aspect)
+    // One continuous curbside view from the moment the vehicle parks until
+    // everyone has boarded, including a stop with several passengers.
+    const parked = passengerRoute
+      ? T.MathUtils.smoothstep(vehicle.position.z, 2.4, stopZ)
+      : 0
+    const stationWidth = Math.max(
+      taxi ? 9.2 : 10.7,
+      (school ? 11.2 : 9.8) * aspect,
+    )
+    const w = passengerRoute
+      ? T.MathUtils.lerp(Math.max(13, 12.5 * aspect), stationWidth, parked)
+      : Math.max(view.width, aspect * view.width * 0.96)
     const height = w / aspect
     Object.assign(camera, {
       left: -w / 2,
@@ -647,9 +757,9 @@ export function cityWorld(
     })
     camera.updateProjectionMatrix()
     const target = new T.Vector3(
-      x + (interior ? 0 : 1 - door * 0.85),
-      interior ? 1.4 : 0.95,
-      vehicle.position.z,
+      x + 1 - parked,
+      0.95 + parked * 0.22,
+      vehicle.position.z + parked * (school ? 1.6 : 1.08),
     )
     if (!passengerRoute)
       target.set(x + view.offset, view.height, vehicle.position.z)
@@ -658,9 +768,11 @@ export function cityWorld(
       .add(
         view.overhead
           ? new T.Vector3(0, 40, 13)
-          : interior
-            ? new T.Vector3(0.4, 30, 20)
-            : new T.Vector3(view.reverse ? -11 : 12, 16, 36),
+          : new T.Vector3(
+              view.reverse ? -11 : 12 - 9 * parked,
+              16 + 4 * parked,
+              36,
+            ),
       )
     camera.lookAt(target)
     car.renderer.render(scene, camera)
@@ -677,6 +789,7 @@ export function cityWorld(
     scene.traverse(releaseBatches)
     map?.scene.traverse(releaseBatches)
     materials.forEach((m) => m.dispose())
+    cutawayMaterials.forEach((m) => m.dispose())
     Object.values(geometries).forEach((g) => g.dispose())
   }
   function paintBus(tint: number) {
@@ -684,6 +797,7 @@ export function cityWorld(
   }
   return {
     exitX,
+    cutaway,
     navigate,
     get drivingDistance() {
       return map?.active ? map.distance : vehicle.position.x
@@ -695,6 +809,7 @@ export function cityWorld(
     part,
     traffic,
     vehicle,
+    trunk,
     seats,
     doorX,
     person,
