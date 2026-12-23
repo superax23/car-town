@@ -526,9 +526,6 @@ main:has(#games:not([hidden])) :is(#car, #platform, #extras, nav, #effects) {
   #extras button {
     font-size: 1.95vw;
   }
-  main:has(#extras:not([hidden])) h1 {
-    visibility: hidden;
-  }
 }
 @media (orientation: landscape) and (max-height: 560px) {
   #extras {
