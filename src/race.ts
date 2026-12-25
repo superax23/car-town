@@ -66,7 +66,6 @@ export function racing(
     world?.dispose()
     world = undefined
     drag = undefined
-    car.renderer.setPixelRatio(Math.min(2, devicePixelRatio))
   }
   function open(isKart: boolean) {
     kart = isKart
@@ -75,7 +74,6 @@ export function racing(
     mode = 0
     id = 17
     ui.hidden = false
-    car.renderer.setPixelRatio(Math.min(1.4, devicePixelRatio))
     setup()
   }
   function setup() {
@@ -505,5 +503,8 @@ export function racing(
       Math.max(0, Math.min(100, (distance / world.length) * 100)) + '%'
     if (distance >= world.length + 1) finish()
   }
-  return { open, close, frame, key }
+  function invalidate() {
+    width = 0
+  }
+  return { open, close, frame, key, invalidate }
 }

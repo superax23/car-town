@@ -21,8 +21,44 @@ import { createCar } from './car'
 import { icon } from './icons'
 
 const main = document.querySelector('main')!
-const canvas = document.querySelector<HTMLCanvasElement>('#car')!
-const car = createCar(canvas)
+let canvas = document.querySelector<HTMLCanvasElement>('#car')!
+const graphicsHelp = document.querySelector<HTMLElement>('#graphics-help')!
+const retry = graphicsHelp.querySelector('button')!
+
+function showGraphicsHelp() {
+  main.hidden = true
+  graphicsHelp.hidden = false
+  retry.focus()
+}
+
+// Leave a working reload form even if an older browser cannot run the module.
+async function startCar() {
+  for (;;) {
+    try {
+      const context =
+        canvas.getContext('webgl2', { alpha: true, antialias: true }) ??
+        canvas.getContext('webgl2', { alpha: true, antialias: false })
+      if (context && !context.isContextLost()) return createCar(canvas, context)
+    } catch (error) {
+      console.warn('无法初始化车辆画面', error)
+    }
+    showGraphicsHelp()
+    await new Promise<void>((resolve) => {
+      retry.form!.onsubmit = (event) => {
+        event.preventDefault()
+        resolve()
+      }
+    })
+    // Discard any listeners left by a partially initialized WebGL renderer.
+    const fresh = canvas.cloneNode() as HTMLCanvasElement
+    canvas.replaceWith(fresh)
+    canvas = fresh
+  }
+}
+const car = await startCar()
+retry.form!.onsubmit = null
+graphicsHelp.hidden = true
+main.hidden = false
 const effects = document.querySelector<HTMLCanvasElement>('#effects')!
 const ctx = effects.getContext('2d')!
 const menu = document.querySelector('nav')!
@@ -228,6 +264,7 @@ const { map: town, show: showMap } = createTown(enterTownStop, preview)
 function showTown() {
   switchMode('play')
   main.dataset.mode = 'town'
+  sizeLayer(ctx, 0)
   showMap()
   historyStack.length = 0
 }
@@ -374,6 +411,7 @@ function playFeature() {
       key.onclick = () => usePanel(name)
       extras.append(key)
     }
+    layout()
     say('点一点，看看车门怎么打开？')
     return
   }
@@ -411,15 +449,56 @@ function moveLane(direction: number) {
   lane = Math.max(-1, Math.min(1, lane + direction))
   tone(290)
 }
+// Share one resolution budget across WebGL and the two overlay canvases.
+// A large Retina screen should not allocate three full-resolution buffers.
+function drawingRatio() {
+  const lowPower =
+    navigator.hardwareConcurrency > 0 && navigator.hardwareConcurrency <= 4
+  const pixels = lowPower ? 1250000 : 2000000
+  const cap =
+    mode === 'race'
+      ? 1.4
+      : mode === 'transit' || main.dataset.site === 'port'
+        ? 1.5
+        : 2
+  return Math.min(
+    devicePixelRatio,
+    lowPower ? 1.25 : cap,
+    Math.sqrt(pixels / (innerWidth * innerHeight)),
+  )
+}
+
+function sizeLayer(context: CanvasRenderingContext2D, ratio: number) {
+  const layer = context.canvas
+  const width = Math.max(1, Math.floor(innerWidth * ratio))
+  const height = Math.max(1, Math.floor(innerHeight * ratio))
+  if (layer.width !== width) layer.width = width
+  if (layer.height !== height) layer.height = height
+  if (ratio) context.setTransform(ratio, 0, 0, ratio, 0, 0)
+}
 function layout() {
-  car.layout(mode === 'drive', mode === 'paint' || mode === 'factory')
-  const ratio = Math.min(2, devicePixelRatio)
-  effects.width = innerWidth * ratio
-  effects.height = innerHeight * ratio
-  road.width = effects.width
-  road.height = effects.height
-  asphalt.setTransform(ratio, 0, 0, ratio, 0, 0)
-  ctx.setTransform(ratio, 0, 0, ratio, 0, 0)
+  const garage =
+    mode === 'play' && menu.offsetHeight
+      ? {
+          top: extras.getBoundingClientRect().bottom + 10,
+          bottom: menu.getBoundingClientRect().top - 6,
+        }
+      : undefined
+  const ratio = drawingRatio()
+  car.layout(
+    ratio,
+    mode === 'drive',
+    mode === 'paint' || mode === 'factory',
+    garage,
+  )
+  const needsEffects =
+    mode !== 'service' &&
+    mode !== 'site' &&
+    mode !== 'race' &&
+    mode !== 'transit' &&
+    main.dataset.mode !== 'town'
+  sizeLayer(ctx, needsEffects ? ratio : 0)
+  sizeLayer(asphalt, mode === 'drive' ? ratio : 0)
 }
 window.addEventListener('resize', layout)
 const trip = journey(asphalt, say)
@@ -473,7 +552,7 @@ function switchMode(next: Mode, stop?: Destination, resume?: () => void) {
   menu.toggleAttribute('data-finished', next === 'clean' || next === 'arrived')
   carX = lane = 0
   angle = target = next === 'drive' ? Math.PI : car.home
-  layout()
+  if (next !== 'play') layout()
   if (next === 'play') setHeader(fleet[selected].name, backLabel(), goBack)
   if (next === 'drive' || next === 'arrived')
     setHeader('公路旅行', backLabel(), goBack)
@@ -540,6 +619,7 @@ function switchMode(next: Mode, stop?: Destination, resume?: () => void) {
     button('drive', '出发', () => {
       leaveGarage('drive')
     })
+    layout()
   } else if (next === 'drive') {
     effect(selected, 'start')
     collected = 0
@@ -743,7 +823,7 @@ canvas.onpointerup = (event) => {
   }
 }
 window.onkeydown = (event) => {
-  if (document.querySelector('dialog[open]')) return
+  if (main.hidden || document.querySelector('dialog[open]')) return
   if (event.key === 'Escape') {
     document.querySelector<HTMLButtonElement>('#home')!.click()
     return
@@ -902,8 +982,9 @@ function laneWidth() {
 }
 // A trip should not finish in the background when a parent switches apps.
 let hiddenAt = 0
-document.addEventListener('visibilitychange', () => {
-  if (document.hidden) {
+function updatePause() {
+  if (document.hidden || main.hidden) {
+    if (hiddenAt) return
     hiddenAt = performance.now()
     stopHorn()
     if (audio?.state === 'running') void audio.suspend()
@@ -911,8 +992,31 @@ document.addEventListener('visibilitychange', () => {
   } else if (hiddenAt) {
     started += performance.now() - hiddenAt
     if (audio) soundContext()
+    previous = performance.now()
     hiddenAt = 0
   }
+}
+document.addEventListener('visibilitychange', updatePause)
+canvas.addEventListener('webglcontextlost', (event) => {
+  event.preventDefault()
+  graphicsHelp.querySelector('h2')!.textContent = '画面暂停了'
+  graphicsHelp.querySelector('p')!.textContent =
+    '正在恢复画面。如果一直没有恢复，可以重新加载，本局会重新开始。'
+  retry.textContent = '重新加载'
+  retry.form!.onsubmit = (event) => {
+    event.preventDefault()
+    location.reload()
+  }
+  showGraphicsHelp()
+  updatePause()
+})
+canvas.addEventListener('webglcontextrestored', () => {
+  graphicsHelp.hidden = true
+  main.hidden = false
+  layout()
+  site.invalidate()
+  race.invalidate()
+  updatePause()
 })
 const route = [0, -1, 0, 1, 1, 0, -1, 0, 1, 0, -1, 0]
 function drawRoad(elapsed: number) {
@@ -1039,9 +1143,10 @@ function details(elapsed: number) {
     }
   }
 }
+let hadEffects = false
 let previous = performance.now()
 function frame(now: number) {
-  if (!town.hidden || !panel.hidden || mode === 'service') {
+  if (hiddenAt || !town.hidden || !panel.hidden || mode === 'service') {
     previous = now
     requestAnimationFrame(frame)
     return
@@ -1086,11 +1191,26 @@ function frame(now: number) {
     carX,
     now / 1000,
   )
-  ctx.clearRect(0, 0, innerWidth, innerHeight)
+  const showDirt = mode === 'play' && !exploring && dirt > 30
+  const needEffects =
+    lights ||
+    jump > 0 ||
+    drops.length > 0 ||
+    showDirt ||
+    washSteps.includes(mode) ||
+    mode === 'drive' ||
+    mode === 'clean' ||
+    mode === 'arrived'
+  if (hadEffects || needEffects) ctx.clearRect(0, 0, innerWidth, innerHeight)
+  hadEffects = needEffects
+  if (!needEffects) {
+    requestAnimationFrame(frame)
+    return
+  }
   if (mode === 'soap' || mode === 'rinse' || mode === 'wax') washFrame(elapsed)
   if (mode === 'roller' || mode === 'dry') washMachine(elapsed)
   if (mode === 'drive') driveFrame(elapsed)
-  if (mode === 'play' && !exploring && dirt > 30) {
+  if (showDirt) {
     for (const patch of patches.slice(7, 7 + Math.floor(dirt / 13))) {
       const { x, y } = car.project(patch.point)
       circle(x, y, car.unit * 0.13, '#935433')

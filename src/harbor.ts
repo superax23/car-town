@@ -27,8 +27,6 @@ export function startHarbor(
   replay: () => void,
 ) {
   setHeader('快乐大港口', '返回上一级', exit)
-  const originalRatio = car.renderer.getPixelRatio()
-  if (originalRatio > 1.5) car.renderer.setPixelRatio(1.5)
   const scene = new T.Scene()
   scene.background = new T.Color(0x8cdeff)
   const sun = new T.DirectionalLight(0xfff5da, 2.2)
@@ -532,7 +530,6 @@ export function startHarbor(
   return {
     frame,
     dispose() {
-      if (originalRatio > 1.5) car.renderer.setPixelRatio(originalRatio)
       scene.traverse((node) => {
         if (node instanceof T.InstancedMesh) {
           node.dispose()

@@ -99,6 +99,7 @@ main[data-mode='site'] :is(#platform, nav, #extras, #effects) {
 }
 .work,
 .again-site {
+  min-height: 44px;
   position: absolute;
   bottom: max(3.2vh, env(safe-area-inset-bottom));
   background: linear-gradient(#ffdf67, #ffb62a);
@@ -167,9 +168,12 @@ main[data-mode='site'] :is(#platform, nav, #extras, #effects) {
   }
 }
 @media (max-height: 510px) and (orientation: landscape) {
+  .work-stars {
+    bottom: max(16%, 56px);
+  }
   .work,
   .again-site {
-    font-size: 4.4vh;
+    font-size: max(16px, 4.4vh);
     bottom: 2.5vh;
     padding: 0.19em 1em;
   }
@@ -248,10 +252,13 @@ main[data-mode='site'] :is(#platform, nav, #extras, #effects) {
 }
 .house-tools {
   display: flex;
+  z-index: 3;
   gap: 1vw;
   margin-top: 2.6vh;
 }
 .house-tools button {
+  min-width: 44px;
+  min-height: 44px;
   display: flex;
   align-items: center;
   gap: 0.35em;
@@ -270,20 +277,23 @@ main[data-mode='site'] :is(#platform, nav, #extras, #effects) {
   border-radius: 50%;
   background: var(--paint);
 }
-.house-tools button:disabled {
-  opacity: 0.62;
-}
 @media (max-aspect-ratio: 1/1) {
   .house-tools {
     margin-top: 19vh;
   }
   .house-tools button {
     font-size: 3.6vw;
+    padding-inline: 0.45em;
   }
 }
 @media (max-height: 510px) and (orientation: landscape) {
+  .house-tools {
+    align-self: flex-end;
+    margin-right: 2vw;
+  }
   .house-tools button {
-    font-size: 3.2vh;
+    font-size: clamp(13px, 3.2vh, 16px);
+    padding: 0.3em 0.5em;
   }
 }
 #site .crew button:disabled {

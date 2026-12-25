@@ -205,8 +205,7 @@ export function setupSite(
     houseTools.hidden = !building
     const windowReady = 16 + world!.house.order.indexOf(1)
     houseTools.querySelectorAll('button').forEach((button, i) => {
-      button.hidden = i === 3 && progress < windowReady
-      button.disabled = progress < [9, 12, 15, windowReady, 0][i]
+      button.hidden = progress < [9, 12, 15, windowReady, 0][i]
       if (i < 3) button.style.setProperty('--paint', world!.house.colors[i])
     })
     const positions = [
@@ -651,5 +650,8 @@ export function setupSite(
       building ? job() : undefined,
     )
   }
-  return { open, close, frame }
+  function invalidate() {
+    lastDraw = ''
+  }
+  return { open, close, frame, invalidate }
 }

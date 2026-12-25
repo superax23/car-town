@@ -625,7 +625,7 @@ main.games-open :is(#car, #platform, #extras, nav, #effects) {
     font-size: clamp(13px, 3.8vh, 18px);
   }
   .collection .vehicle {
-    height: 32vh;
+    height: min(32vh, calc(38vh - 24px));
   }
   .collection .vehicle img {
     max-height: 23vh;
@@ -715,6 +715,7 @@ main #extras button {
   height: 100%;
 }
 #games .change-rule {
+  min-height: 44px;
   background: #ffdf72;
   padding: 0.4em 0.7em;
   border-radius: 2em;
@@ -747,6 +748,8 @@ main #extras button[aria-pressed='true'] {
   justify-content: center;
 }
 #games .categories button {
+  min-width: 44px;
+  min-height: 44px;
   padding-inline: min(1.4vw, 0.8em);
 }
 #games .collection .vehicle {
@@ -812,4 +815,32 @@ main #extras #change-car {
     padding-inline: 0.45em;
     font-size: 3.5vw;
   }
+}
+main[data-mode='play'] #platform {
+  top: var(--garage-platform, 66%);
+}
+@media (orientation: landscape) and (max-height: 510px) {
+  main[data-mode='play'] #extras button {
+    min-height: 44px;
+    font-size: clamp(13px, 3.6vh, 16px);
+    padding: 0.2em 0.7em;
+  }
+}
+#graphics-help {
+  width: min(90%, 410px);
+  margin: 12vh auto;
+  text-align: center;
+  line-height: 1.6;
+}
+#graphics-help p {
+  font-size: 16px;
+  font-weight: 500;
+}
+#graphics-help button {
+  padding: 12px 28px;
+  min-height: 52px;
+  background: #ffd253;
+  border-radius: 28px;
+  color: #193e60;
+  font: inherit;
 }

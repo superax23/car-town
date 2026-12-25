@@ -58,11 +58,12 @@
   background: #ffcb57;
 }
 .side-quest {
+  min-height: 44px;
   position: absolute;
   top: var(--below-head);
   right: 2vw;
   z-index: 3;
-  font-size: min(3vh, 4vw);
+  font-size: max(13px, min(3vh, 4vw));
 }
 #mine:not([data-phase='dig']) .side-quest {
   display: none;

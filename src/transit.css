@@ -105,7 +105,7 @@
     inset 0 0 0 2px #ffbf1b;
 }
 #transit .ride-marker.seat {
-  width: clamp(36px, 11.7vmin, 80px);
+  width: clamp(44px, 11.7vmin, 80px);
   height: clamp(44px, 12vmin, 84px);
 }
 #transit .ride-marker.seat::before {

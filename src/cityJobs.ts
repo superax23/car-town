@@ -7,7 +7,14 @@ import type { vehicleSound } from './sounds'
 import type { DestinationArt } from './destination'
 import * as T from 'three'
 import { passenger } from './passengers'
-import { cityWorld, blockLength, riders, facePoint, walkTo } from './cityWorld'
+import {
+  cityWorld,
+  blockLength,
+  riders,
+  facePoint,
+  walkTo,
+  nearestMarker,
+} from './cityWorld'
 import { setHeader } from './header'
 import { travel } from './condition'
 import { fleet, palette, paintIndex } from './fleet'
@@ -144,11 +151,15 @@ export function startJob(
     if (wanted) label.prepend(wanted)
     say(text)
   }
-  function button(text: string, click: () => void, target?: T.Object3D) {
+  function button(
+    text: string,
+    click: (event: MouseEvent) => void,
+    target?: T.Object3D,
+  ) {
     const node = document.createElement('button')
     illustrate(node, text)
-    node.onclick = () => {
-      if (active && node.isConnected) click()
+    node.onclick = (event) => {
+      if (active && node.isConnected) click(event)
     }
     if (target) {
       pins.set(node, target)
@@ -162,14 +173,15 @@ export function startJob(
     clear()
     prompt(text)
     return new Promise<number>((resolve) => {
-      targets.forEach((target, index) => {
+      const hits = targets.map((target, index) => {
         const hit = button(
           '',
-          () => {
+          (event) => {
+            const selected = nearestMarker(event, hits)
             clear()
             label.textContent = ''
             tone(720)
-            resolve(index)
+            resolve(selected)
           },
           target,
         )
@@ -179,6 +191,7 @@ export function startJob(
         hit.setAttribute('aria-label', names[index])
         if (index === Math.floor(targets.length / 2))
           guide(hit, { voice: text })
+        return hit
       })
     })
   }

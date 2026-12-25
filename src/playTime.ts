@@ -203,7 +203,7 @@ export function trackPlay(town: HTMLElement, say: (text: string) => void) {
     previous = now
     const atEnd = !town.hidden || finished()
     const stopped = playing && atEnd
-    playing = !atEnd && !document.hidden
+    playing = !atEnd && !document.hidden && !town.closest('main[hidden]')
     if (stopped && !document.hidden) {
       const dayDue =
         daily > 0 &&

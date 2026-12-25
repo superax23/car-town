@@ -38,6 +38,7 @@ main[data-mode='service'] :is(#platform, #effects, #car, nav) {
   gap: 1.5vw;
 }
 .service-title {
+  min-height: 44px;
   font-size: clamp(16px, min(4vw, 3.7vh), 32px);
   color: #194666;
 }
@@ -110,6 +111,7 @@ main[data-mode='service'] :is(#platform, #effects, #car, nav) {
 .station-shop span,
 .service-action,
 .service-drive {
+  min-height: 44px;
   border: 3px solid white;
   border-radius: 99px;
   padding: 0.35em 0.85em;
@@ -180,15 +182,18 @@ main[data-mode='service'] :is(#platform, #effects, #car, nav) {
 }
 .park-car {
   position: absolute;
-  top: calc(103% + 10vh);
+  top: calc(103% + min(10vh, 15vw));
   left: 50%;
   width: 25%;
-  height: 15vh;
+  height: min(15vh, 17vw);
   translate: -50% -50%;
+  filter: drop-shadow(0 5px 4px #142a4066);
+}
+/* Only animate the trip, never the waiting position during rotation. */
+.park-car.moving {
   transition:
     left 0.74s,
     top 0.74s;
-  filter: drop-shadow(0 5px 4px #142a4066);
 }
 .park-car.dragging {
   transition: none;
@@ -266,6 +271,7 @@ main[data-mode='service'] :is(#platform, #effects, #car, nav) {
   bottom: -17%;
   right: 67%;
   height: clamp(44px, 10vh, 96px);
+  min-width: 44px;
   aspect-ratio: 0.68;
   background: linear-gradient(100deg, #439cff, #1167c6);
   border: 2px solid #124e8a;
@@ -405,7 +411,7 @@ main[data-mode='service'] :is(#platform, #effects, #car, nav) {
   position: absolute;
   left: 67%;
   top: 50%;
-  width: clamp(32px, 6.5vmin, 75px);
+  width: clamp(44px, 6.5vmin, 75px);
   aspect-ratio: 1;
   border-radius: 50%;
   border: 4px solid white;
@@ -479,6 +485,7 @@ main[data-mode='service'] :is(#platform, #effects, #car, nav) {
   gap: 1.4vw;
 }
 .parking-modes button {
+  min-height: 44px;
   font-size: clamp(15px, min(4vw, 3.6vh), 28px);
   padding: 0.5em 0.85em;
   border: 3px solid white;
@@ -578,6 +585,8 @@ main[data-mode='service'] :is(#platform, #effects, #car, nav) {
 }
 .floor-switch button,
 .bridge-style {
+  min-height: 44px;
+  min-width: 44px;
   font-size: clamp(13px, min(2.9vh, 3.6vw), 24px);
   padding: 0.48em 0.52em;
   background: #fffef0;
@@ -614,7 +623,7 @@ main[data-mode='service'] :is(#platform, #effects, #car, nav) {
   gap: 1vw;
 }
 .gun-colors button {
-  width: clamp(38px, 7vmin, 72px);
+  width: clamp(44px, 7vmin, 72px);
   aspect-ratio: 1;
   border: 4px solid white;
   border-radius: 50%;

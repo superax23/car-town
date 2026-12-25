@@ -338,6 +338,7 @@ export function setupService(
       if (phase === 'parked') return exit()
       if (phase !== 'ticket') return
       phase = 'enter'
+      car.classList.add('moving')
       ticket.classList.remove('active')
       gate.classList.add('up')
       action.hidden = true

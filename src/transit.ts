@@ -12,6 +12,7 @@ import {
   stopZ,
   curbZ,
   facePoint,
+  nearestMarker,
   walkTo,
 } from './cityWorld'
 import { setHeader } from './header'
@@ -205,7 +206,8 @@ export function setupTransit(
       red = false
     let motion: Motion | undefined
     let speed = 1
-    let markers: { node: HTMLButtonElement; point: Point }[] = []
+    let markers: { node: HTMLButtonElement; point: Point; run: () => void }[] =
+      []
     const stopX = () => blockLength * (station + 1)
     function clear() {
       speed = 1
@@ -231,12 +233,20 @@ export function setupTransit(
       return node
     }
     function marker(label: string, point: Point, run: () => void) {
-      const node = button('', run)
+      const node = document.createElement('button')
+      node.onclick = (event) => {
+        if (!node.isConnected) return
+        const index = nearestMarker(
+          event,
+          markers.map((m) => m.node),
+        )
+        markers[index].run()
+      }
       node.className = 'ride-marker'
       node.classList.add(label.startsWith('座位') ? 'seat' : 'door-hit')
       node.setAttribute('aria-label', label)
       ui.append(node)
-      markers.push({ node, point })
+      markers.push({ node, point, run })
     }
     function prompt(message: string) {
       controls.classList.add('ride-prompt')

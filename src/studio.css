@@ -217,6 +217,9 @@ main:is([data-mode='paint'], [data-mode='factory']) #platform {
   .samples span {
     width: 8vh;
   }
+  main:is([data-mode='paint'], [data-mode='factory']) #platform {
+    top: calc(54% + var(--unit) * 1.25);
+  }
   .studio-tools {
     bottom: 2.5vh;
   }
@@ -238,5 +241,24 @@ main:is([data-mode='paint'], [data-mode='factory']) #platform {
   #studio .samples[data-tool='badge'] button,
   #studio .samples[data-tool='hub'] button {
     width: 12vw;
+  }
+}
+#studio .samples[data-tool] button {
+  min-width: 44px;
+  min-height: 44px;
+}
+@media (max-width: 490px) and (orientation: portrait) {
+  #studio .samples[data-tool='body'],
+  #studio .samples[data-tool='roof'] {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 9px;
+    padding: 9px 14px;
+  }
+  #studio .samples[data-tool='roof'] {
+    grid-template-columns: repeat(5, 1fr);
+  }
+  #studio .samples[data-tool='hub'] {
+    gap: 6px;
   }
 }

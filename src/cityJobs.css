@@ -9,6 +9,7 @@
   touch-action: none;
 }
 #transit .job-pin {
+  min-width: 44px;
   position: absolute;
   transform: translate(-50%, -50%);
   pointer-events: auto;

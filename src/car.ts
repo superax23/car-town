@@ -4,24 +4,31 @@ import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
 
-export function createCar(canvas: HTMLCanvasElement) {
+export function createCar(
+  canvas: HTMLCanvasElement,
+  context: WebGL2RenderingContext,
+) {
   const renderer = new THREE.WebGLRenderer({
     canvas,
     alpha: true,
-    antialias: true,
+    context,
   })
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2))
   const scene = new THREE.Scene()
   const camera = new THREE.OrthographicCamera(-4, 4, 3, -3, 0.1, 50)
   camera.position.set(0, 3.4, 13)
   camera.lookAt(0, 0, 0)
 
-  const studio = new RoomEnvironment()
-  const generator = new THREE.PMREMGenerator(renderer)
-  scene.environment = generator.fromScene(studio, 0.035).texture
-  scene.environmentIntensity = 0.48
-  studio.dispose()
-  generator.dispose()
+  function lightStudio() {
+    const studio = new RoomEnvironment()
+    const generator = new THREE.PMREMGenerator(renderer)
+    scene.environment?.dispose()
+    scene.environment = generator.fromScene(studio, 0.035).texture
+    scene.environmentIntensity = 0.48
+    studio.dispose()
+    generator.dispose()
+  }
+  lightStudio()
+  canvas.addEventListener('webglcontextrestored', lightStudio)
   const sun = new THREE.DirectionalLight(0xfff3d7, 1.72)
   sun.position.set(-3, 6, 4)
   scene.add(sun, new THREE.HemisphereLight(0xfffffa, 0xffd4ad, 0.76))
@@ -525,8 +532,9 @@ export function createCar(canvas: HTMLCanvasElement) {
     const oldActive = activated
     const oldLift = lift
     const ratio = renderer.getPixelRatio()
-    renderer.setPixelRatio(1)
-    renderer.setSize(300, 242, false)
+    const size = renderer.getSize(new THREE.Vector2())
+    const { left, right, top, bottom } = camera
+    renderer.setDrawingBufferSize(300, 242, 1)
     Object.assign(camera, {
       left: -2.55,
       right: 2.55,
@@ -546,23 +554,45 @@ export function createCar(canvas: HTMLCanvasElement) {
     paint.color.copy(oldColor)
     activated = oldActive
     lift = oldLift
-    renderer.setPixelRatio(ratio)
-    layout(false)
+    renderer.setDrawingBufferSize(size.x, size.y, ratio)
+    Object.assign(camera, { left, right, top, bottom })
+    camera.updateProjectionMatrix()
+    previousPose = ''
     return image
   }
   const home = -0.83
   let scale = 1
   let middle = 0.46
-  function layout(driving: boolean, studio = false) {
+  function layout(
+    ratio: number,
+    driving: boolean,
+    studio: boolean,
+    garage?: { top: number; bottom: number },
+  ) {
     const width = canvas.clientWidth
     const height = canvas.clientHeight
     if (!width || !height) return
     scale = Math.min(width / 5.95, height / 6.3)
     middle = driving ? 0.59 : 0.461
+    // Reserve space for a raised ladder above and the platform below the toy.
+    if (garage && garage.bottom > garage.top) {
+      const above = 2.1,
+        below = 2.2
+      scale = Math.min(scale, (garage.bottom - garage.top) / (above + below))
+      const center = Math.max(
+        garage.top + above * scale,
+        Math.min(middle * height, garage.bottom - below * scale),
+      )
+      middle = center / height
+      document.documentElement.style.setProperty(
+        '--garage-platform',
+        center + 1.3 * scale + 'px',
+      )
+    }
     if (driving) scale *= 0.46
     if (studio) {
-      scale = Math.min(scale, height / (height < 440 ? 8.5 : 7.35))
-      middle = 0.5
+      scale = Math.min(scale, height / (height < 440 ? 9.5 : 7.35))
+      middle = height < 440 ? 0.54 : 0.5
     }
     const w = width / scale
     const h = height / scale
@@ -573,7 +603,14 @@ export function createCar(canvas: HTMLCanvasElement) {
       bottom: -h / 2,
     })
     camera.updateProjectionMatrix()
-    renderer.setSize(width, height, false)
+    const size = renderer.getSize(new THREE.Vector2())
+    if (
+      size.x !== width ||
+      size.y !== height ||
+      renderer.getPixelRatio() !== ratio
+    ) {
+      renderer.setDrawingBufferSize(width, height, ratio)
+    }
     previousPose = ''
     document.documentElement.style.setProperty('--unit', scale + 'px')
   }

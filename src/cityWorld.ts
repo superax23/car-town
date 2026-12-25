@@ -6,6 +6,25 @@ import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeom
 import { palette, paintIndex } from './fleet'
 import type { createCar } from './car'
 
+// Large touch areas can overlap on small screens. Prefer the closest visible
+// marker to the tap, and keep the focused button for keyboard activation.
+export function nearestMarker(event: MouseEvent, buttons: HTMLButtonElement[]) {
+  let selected = buttons.indexOf(event.currentTarget as HTMLButtonElement)
+  if (buttons.length === 1 || event.detail === 0) return selected
+  let nearest = Infinity
+  buttons.forEach((button, index) => {
+    const box = button.getBoundingClientRect()
+    const dx = event.clientX - (box.left + box.width / 2)
+    const dy = event.clientY - (box.top + box.height / 2)
+    const distance = Math.hypot(dx, dy)
+    if (distance < nearest) {
+      nearest = distance
+      selected = index
+    }
+  })
+  return selected
+}
+
 // Faces point along local +Z. Targets use the actor parent's coordinates.
 export function facePoint(actor: T.Object3D, x: number, z: number) {
   const dx = x - actor.position.x
@@ -75,9 +94,6 @@ export function cityWorld(
   const taxi = id === 5,
     school = id === 14
   const passengerRoute = taxi || school || id === 6
-  const pixelRatio = car.renderer.getPixelRatio()
-  // Limit fill rate on high-density phone screens during city activities.
-  if (pixelRatio > 1.5) car.renderer.setPixelRatio(1.5)
   const scene = new T.Scene()
   scene.background = new T.Color(0x8cdfff)
   scene.fog = new T.Fog(0xfff3dc, 56, 94)
@@ -762,7 +778,6 @@ export function cityWorld(
     car.renderer.render(scene, camera)
   }
   function dispose() {
-    if (pixelRatio > 1.5) car.renderer.setPixelRatio(pixelRatio)
     map?.dispose()
     function releaseBatches(node: T.Object3D) {
       if (node instanceof T.InstancedMesh) {
