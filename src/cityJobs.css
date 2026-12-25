@@ -56,7 +56,7 @@
     top: calc(var(--below-head) + 8px);
     width: 19vw;
   }
-  #transit:has(.spray-area) .route-strip {
+  #transit .spray-area ~ .route-strip {
     font-size: clamp(14px, 4vh, 19px);
     padding: 3px 10px;
   }
@@ -74,8 +74,9 @@
   align-items: center;
 }
 .wanted-animal .passenger {
-  width: clamp(33px, 6vh, 52px);
-  height: auto;
+  --portrait-size: clamp(33px, 6vmin, 52px);
+  width: var(--portrait-size);
+  height: var(--portrait-size);
 }
 #transit .in-range {
   background: #ffda43;

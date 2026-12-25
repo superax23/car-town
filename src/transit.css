@@ -58,7 +58,7 @@
 .ride-actions:empty {
   display: none;
 }
-.ride-actions:has(button) {
+.ride-actions:not(.ride-prompt) {
   background: none;
   box-shadow: none;
   padding: 0;

@@ -468,11 +468,6 @@ export function cityWorld(
   const width = taxi ? 5.7 : 8.6
   const doorX = taxi ? -0.9 : 1.98
   const seats = taxi ? [-0.94] : [-3, -1.68, -0.36, 0.91]
-  const cover = group(vehicle)
-  const cutawayMaterials = new Map<
-    T.MeshStandardMaterial,
-    T.MeshStandardMaterial
-  >()
   const panels: T.Group[] = []
   // Leave a clear sightline to the seated riders from the elevated curb view.
   const roofY = taxi ? 3.56 : 3.84
@@ -498,9 +493,10 @@ export function cityWorld(
       windowHeight,
       0.14,
     )
-    part(cover, 'round', cream, 0, roofY, 0, width + 0.08, 0.38, 2.92)
-    part(cover, 'round', glass, 0, roofY + 0.22, 0, 2.28, 0.18, 1.6)
-    if (taxi) part(cover, 'round', orange, 0, roofY + 0.46, 0, 1.25, 0.52, 0.56)
+    part(vehicle, 'round', cream, 0, roofY, 0, width + 0.08, 0.38, 2.92)
+    part(vehicle, 'round', glass, 0, roofY + 0.22, 0, 2.28, 0.18, 1.6)
+    if (taxi)
+      part(vehicle, 'round', orange, 0, roofY + 0.46, 0, 1.25, 0.52, 0.56)
     for (const side of [-1, 1]) {
       const end = side * (width / 2 - 0.14)
       if (taxi && side < 0) {
@@ -547,11 +543,11 @@ export function cityWorld(
         )
       }
       for (const center of id === 6 ? [doorX, exitX] : [doorX]) {
-        const panel = group(cover)
+        const panel = group(vehicle)
         panels.push(panel)
         panel.userData.center = center
         panel.userData.side = side
-        part(panel, 'round', color, 0, 1.29, 1.395, 0.71, 0.98, 0.13)
+        part(panel, 'round', color, 0, 1.29, 1.52, 0.71, 0.98, 0.13)
         // Use an open window frame so a closed door doesn't hide the passenger.
         for (const edge of [-0.32, 0.32])
           part(
@@ -560,12 +556,12 @@ export function cityWorld(
             color,
             edge,
             windowY,
-            1.395,
+            1.52,
             0.07,
             windowHeight,
             0.13,
           )
-        part(panel, 'box', orange, -side * 0.23, 1.47, 1.49, 0.06, 0.45, 0.08)
+        part(panel, 'box', orange, -side * 0.23, 1.47, 1.62, 0.06, 0.45, 0.08)
       }
     }
     const edges = [-width / 2 + 0.14, exitX - 0.74]
@@ -574,8 +570,18 @@ export function cityWorld(
     for (let i = 0; i < edges.length; i += 2) {
       const x = (edges[i] + edges[i + 1]) / 2
       const span = edges[i + 1] - edges[i]
-      part(cover, 'round', color, x, 1.29, 1.32, span, 0.97, 0.18)
-      part(cover, 'box', school ? ink : cream, x, 1.49, 1.435, span, 0.17, 0.06)
+      part(vehicle, 'round', color, x, 1.29, 1.32, span, 0.97, 0.18)
+      part(
+        vehicle,
+        'box',
+        school ? ink : cream,
+        x,
+        1.49,
+        1.435,
+        span,
+        0.17,
+        0.06,
+      )
     }
     for (const center of new Set([doorX, exitX])) {
       part(vehicle, 'round', orange, center, 0.57, 1.54, 1.46, 0.16, 0.62)
@@ -586,7 +592,7 @@ export function cityWorld(
       part(vehicle, 'round', 0x329cc1, x - 0.48, 1.65, -0.5, 0.18, 1.09, 0.95)
       if (Math.abs(x - 0.58 - exitX) > 0.7)
         part(
-          cover,
+          vehicle,
           'box',
           color,
           x - 0.58,
@@ -597,22 +603,6 @@ export function cityWorld(
           0.16,
         )
     }
-    cutaway(cover)
-  }
-  function cutaway(shell: T.Group) {
-    // Only the near wall and roof fade. The rest of the town shares the
-    // original materials and must stay opaque.
-    shell.traverse((node) => {
-      if (!(node instanceof T.Mesh)) return
-      const original = node.material
-      if (!cutawayMaterials.has(original)) {
-        const material = original.clone()
-        material.transparent = true
-        material.color = original.color
-        cutawayMaterials.set(original, material)
-      }
-      node.material = cutawayMaterials.get(original)!
-    })
   }
   function person(kind: number, headOnly = false) {
     const actor = group(scene)
@@ -699,7 +689,7 @@ export function cityWorld(
     vehicle.position.copy(parked)
     scene.add(vehicle)
   }
-  function draw(time: number, door: number, redLight: boolean) {
+  function draw(time: number, redLight: boolean, door = 0) {
     if (map?.active) {
       const roll = -map.distance / 0.52
       wheels.forEach((wheel) => (wheel.rotation.z = roll))
@@ -712,12 +702,6 @@ export function cityWorld(
         (panel.position.x =
           panel.userData.center + panel.userData.side * (0.37 + door * 0.76)),
     )
-    const inside = T.MathUtils.smoothstep(door, 0.32, 1)
-    cutawayMaterials.forEach((material) => {
-      material.visible = inside < 1
-      material.opacity = 1 - inside
-      material.depthWrite = inside === 0
-    })
     wheels.forEach((wheel) => (wheel.rotation.z = -x / 0.52))
     lights.forEach((light, i) => {
       light.material =
@@ -758,7 +742,7 @@ export function cityWorld(
     camera.updateProjectionMatrix()
     const target = new T.Vector3(
       x + 1 - parked,
-      0.95 + parked * 0.22,
+      0.95 + parked * 1.05,
       vehicle.position.z + parked * (school ? 1.6 : 1.08),
     )
     if (!passengerRoute)
@@ -770,7 +754,7 @@ export function cityWorld(
           ? new T.Vector3(0, 40, 13)
           : new T.Vector3(
               view.reverse ? -11 : 12 - 9 * parked,
-              16 + 4 * parked,
+              16 - 2 * parked,
               36,
             ),
       )
@@ -789,7 +773,6 @@ export function cityWorld(
     scene.traverse(releaseBatches)
     map?.scene.traverse(releaseBatches)
     materials.forEach((m) => m.dispose())
-    cutawayMaterials.forEach((m) => m.dispose())
     Object.values(geometries).forEach((g) => g.dispose())
   }
   function paintBus(tint: number) {
@@ -797,7 +780,6 @@ export function cityWorld(
   }
   return {
     exitX,
-    cutaway,
     navigate,
     get drivingDistance() {
       return map?.active ? map.distance : vehicle.position.x

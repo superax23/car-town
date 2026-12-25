@@ -48,7 +48,7 @@ Take a road trip, try a race or pick a kart color and weave through the pine for
 
 ## Parent center and backups
 
-On the home map, tap the gear at the top right and choose **家长中心** (Parent Center). Tap × or press Esc to close it. The home settings menu also has **声音** (Sound) and **全屏** (Full Screen) switches. Choose **关于** (About) to check the game version.
+On the home map, tap the gear at the top right and choose **家长中心** (Parent Center). Tap **完成** (Done) or press Esc to close it. The home settings menu also has **声音** (Sound) and **全屏** (Full Screen) switches. Choose **关于** (About) to check the game version.
 
 - **使用时间 (Play time)** shows the last seven days in this browser. The timer excludes maps, the parent center, result screens, background time and inactivity beyond one minute. Break reminders default to every 15 minutes of play. Five minutes away resets the interval. Daily reminders are off by default. Both are adjustable and optional. They appear at the end of a round or on returning to the map and never block play.
 - **探索记录 (Exploration)** shows vehicles seen, completed projects and jobs, the most recent interaction for each practice item, and ideas for playing together offline. Try asking your child to recognize a similar vehicle in another color. Play time and practice records cannot measure mastery.
@@ -86,6 +86,6 @@ For a public GitHub repository, select **Settings → Pages → Source → GitHu
 
 ## License
 
-Released under [MIT](LICENSE). Web Audio synthesizes vehicle sounds at runtime. The offline page includes the [Three.js license](THIRD_PARTY_NOTICES.md).
+Released under [MIT](LICENSE). The page embeds a horn clip generated with Sound and uses Web Audio for other vehicle effects. The offline page includes the [Three.js license](THIRD_PARTY_NOTICES.md).
 
 [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md)

@@ -105,7 +105,8 @@ export function workshop(
 ) {
   stage.innerHTML =
     '<div class="lift"><div class="deck"></div></div><div class="bench"></div>'
-  const deck = stage.querySelector<HTMLElement>('.deck')!
+  const lift = stage.querySelector<HTMLElement>('.lift')!
+  const deck = lift.querySelector<HTMLElement>('.deck')!
   const bench = stage.querySelector<HTMLElement>('.bench')!
   deck.append(car)
   let timer = 0
@@ -126,7 +127,7 @@ export function workshop(
     return item
   }
   function testDrive() {
-    deck.classList.remove('raised')
+    lift.classList.remove('raised')
     bench.innerHTML = '<div class="fixed-sign">✓</div>'
     prompt('检查完成！', '修好啦，开出去试一试！', '试车', () => {
       engine()
@@ -216,7 +217,7 @@ export function workshop(
       }
     }
     button('检查汽车', wrench, () => {
-      deck.classList.add('raised')
+      lift.classList.add('raised')
       tone(550)
       inspect(0)
     }).className = 'inspect active'
@@ -326,7 +327,7 @@ export function workshop(
     if (mode === 'pressure') return inflate()
     prompt('把车举起来', '点一下，把车抬起来吧！', '抬起汽车', () => {
       tone(510)
-      deck.classList.add('raised')
+      lift.classList.add('raised')
       bolts(false)
     })
   }

@@ -31,12 +31,16 @@ export function replaceSave(keys: string[], data: Record<string, string>) {
     for (const key of keys) previous.set(key, localStorage.getItem(key))
     // Keep every old value in place until its replacement can be written.
     for (const key of keys) {
-      if (!Object.hasOwn(data, key) || previous.get(key) === data[key]) continue
+      if (
+        !Object.prototype.hasOwnProperty.call(data, key) ||
+        previous.get(key) === data[key]
+      )
+        continue
       localStorage.setItem(key, data[key])
       written.push(key)
     }
     for (const [key, value] of previous) {
-      if (value !== null && !Object.hasOwn(data, key)) {
+      if (value !== null && !Object.prototype.hasOwnProperty.call(data, key)) {
         localStorage.removeItem(key)
         written.push(key)
       }

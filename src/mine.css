@@ -10,10 +10,10 @@
   font-size: clamp(16px, 2.8vh, 28px);
   z-index: 1;
 }
-#site:has(#mine:not([hidden])) > :not(#mine) {
+main[data-site='mine'] #site > :not(#mine) {
   display: none;
 }
-main:has(#site #mine:not([hidden])) #world {
+main[data-mode='site'][data-site='mine'] #world {
   background: #ffe099 url(./mine.svg) center/cover;
 }
 #mine {
@@ -164,10 +164,7 @@ main:has(#site #mine:not([hidden])) #world {
   background: #85fb9d42;
   pointer-events: none;
 }
-main:has(
-    #site #mine:is([data-phase='sort'], [data-phase='gallery']):not([hidden])
-  )
-  #world {
+main[data-mode='site'][data-site='mine'].delivered #world {
   background: linear-gradient(#77d4fa, #f9f6d8 61%, #e09b58 61%, #ffda93);
 }
 #mine[data-phase='sort'] .choices button {

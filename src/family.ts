@@ -15,7 +15,6 @@ import {
 import './family.css'
 
 const symbols = {
-  close: '<path d="m6 6 12 12M6 18 18 6"/>',
   clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
   compass:
     '<circle cx="12" cy="12" r="9"/><path d="m16 8-2.6 5.4L8 16l2.6-5.4Z"/>',
@@ -270,8 +269,7 @@ export function setupFamily(town: HTMLElement, say: (text: string) => void) {
   dialog.setAttribute('aria-labelledby', 'family-title')
   dialog.innerHTML = `<div class="family-heading">
     <h2 id="family-title">家长中心</h2>
-    <div class="family-car">${icon('logo')}</div>
-    <button aria-label="关闭家长中心" autofocus>${symbol('close')}</button></div>
+    <div class="family-car">${icon('logo')}</div></div>
     <div class="family-tabs" role="group" aria-label="家长中心栏目">
       <button>${symbol('clock')}使用时间</button>
       <button>${symbol('compass')}探索记录</button>
@@ -281,9 +279,11 @@ export function setupFamily(town: HTMLElement, say: (text: string) => void) {
     <div class="family-page"></div></div>`
   document.body.append(dialog)
   const page = dialog.querySelector<HTMLElement>('.family-page')!
+  const scroll = dialog.querySelector<HTMLElement>('.family-scroll')!
   const tabs = dialog.querySelectorAll<HTMLButtonElement>('.family-tabs button')
   const warning = dialog.querySelector<HTMLElement>('[role=alert]')!
   function show(index: number) {
+    scroll.classList.toggle('showing-time', index === 0)
     tabs.forEach((tab, i) =>
       tab.setAttribute('aria-pressed', String(i === index)),
     )
@@ -295,13 +295,14 @@ export function setupFamily(town: HTMLElement, say: (text: string) => void) {
     if (index === 1) recordsPage(page)
     if (index === 2) backupPage(page)
     warning.hidden = !hasTemporaryData()
-    page.parentElement!.scrollTop = 0
+    scroll.scrollTop = 0
   }
   tabs.forEach((tab, i) => (tab.onclick = () => show(i)))
-  dialog.querySelector('button')!.onclick = () => dialog.close()
-  dialog.onclose = () => page.replaceChildren()
-  return function openFamily() {
+  dialog.addEventListener('close', () => {
+    if (!dialog.hasAttribute('open')) page.replaceChildren()
+  })
+  return function prepareFamily() {
     show(0)
-    dialog.showModal()
+    return dialog
   }
 }

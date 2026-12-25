@@ -120,12 +120,12 @@
     0/1.5vmin 1.5vmin;
   clip-path: polygon(0 50%, 100% 0, 100% 100%);
 }
-main:has(#studio:not([hidden])) #world {
+main:is([data-mode='paint'], [data-mode='factory']) #world {
   background:
     linear-gradient(#71d4ff, #c7f2ff 24%, transparent 24%),
     repeating-linear-gradient(90deg, #c6e5ee 0 13vw, #e9f8fa 13vw 14vw), #afe3ef;
 }
-main:has(#studio:not([hidden])) #world:after {
+main:is([data-mode='paint'], [data-mode='factory']) #world:after {
   content: '';
   position: absolute;
   inset: 61% 0 0;
@@ -206,7 +206,7 @@ main:has(#studio:not([hidden])) #world:after {
     0 40%
   );
 }
-main:has(#studio:not([hidden])) #platform {
+main:is([data-mode='paint'], [data-mode='factory']) #platform {
   top: calc(50% + var(--unit) * 1.25);
 }
 @media (max-height: 440px) and (orientation: landscape) {
@@ -232,11 +232,11 @@ main:has(#studio:not([hidden])) #platform {
   #studio .samples button {
     width: 8.7vw;
   }
-  #studio .samples:has(.roof) {
+  #studio .samples[data-tool='roof'] {
     gap: 1.15vw;
   }
-  #studio .samples:has(.badge) button,
-  #studio .samples:has(.hub) button {
+  #studio .samples[data-tool='badge'] button,
+  #studio .samples[data-tool='hub'] button {
     width: 12vw;
   }
 }

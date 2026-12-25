@@ -81,22 +81,6 @@
   bottom: 12%;
   transform: rotate(-4deg);
 }
-.family-car svg {
-  display: block;
-}
-#family .family-heading button {
-  position: absolute;
-  right: 10px;
-  top: 10px;
-  border-radius: 50%;
-  width: 44px;
-  color: #1c557c;
-  background: #fffef8;
-  box-shadow: 0 3px #3e9fcf75;
-}
-#family .family-heading button svg {
-  stroke-width: 3;
-}
 .family-tabs {
   display: flex;
   flex: none;
@@ -167,7 +151,7 @@
 .family-time {
   row-gap: 12px;
 }
-.family-scroll:has(.family-time) {
+.family-scroll.showing-time {
   padding-block: 12px;
 }
 .week-chart {
@@ -470,13 +454,13 @@
   .family-car {
     display: none;
   }
-  #family .family-heading button {
+  #family .family-heading .panel-done {
     top: 8px;
   }
   .family-tabs {
     position: absolute;
     left: 20%;
-    right: 12%;
+    right: max(12%, 76px);
     top: 6px;
     border: 0;
   }
@@ -518,7 +502,7 @@
   .week-bars i {
     height: 28px;
   }
-  .family-scroll:has(.family-time) {
+  .family-scroll.showing-time {
     padding-block: 7px;
   }
   .reminder-settings fieldset {

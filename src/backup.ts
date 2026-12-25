@@ -126,7 +126,7 @@ export async function readSave(file: File) {
     typeof data !== 'object' ||
     Array.isArray(data) ||
     Object.keys(data).length !== count ||
-    !Object.hasOwn(data, 'vehicle') ||
+    !Object.prototype.hasOwnProperty.call(data, 'vehicle') ||
     Object.entries(data).some(
       ([key, value]) =>
         typeof value !== 'string' ||

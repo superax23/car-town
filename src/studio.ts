@@ -80,6 +80,7 @@ export function setupStudio(
     ui.classList.toggle('building-car', assembly)
     tray.replaceChildren()
     tools.replaceChildren()
+    delete tray.dataset.tool
     if (!assembly) return customize(id)
     let step = 0
     fit(0)
@@ -136,6 +137,7 @@ export function setupStudio(
     tools.replaceChildren()
     const tabs = new Map<Tool, HTMLButtonElement>()
     function show(tool: Tool) {
+      tray.dataset.tool = tool
       tray.replaceChildren()
       tabs.forEach((button, key) =>
         button.setAttribute('aria-pressed', String(key === tool)),

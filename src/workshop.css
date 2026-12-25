@@ -54,10 +54,10 @@
 
   transition: height 0.5s;
 }
-.deck.raised {
+.lift.raised .deck {
   bottom: 20%;
 }
-.lift:has(.raised):before {
+.lift.raised:before {
   height: 20%;
 }
 .deck img {

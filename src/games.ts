@@ -47,6 +47,7 @@ export function setupGames(
   function close() {
     clearTimeout(timer)
     updateListening = undefined
+    screen.parentElement!.classList.remove('games-open')
     screen.hidden = true
     screen.replaceChildren()
   }
@@ -172,6 +173,7 @@ export function setupGames(
             (!window.speechSynthesis || !window.SpeechSynthesisUtterance))
         visualUsed ||= visual
         image.hidden = !visual
+        clue.classList.toggle('listen-hidden', !visual)
         message.textContent = visual ? '看看影子，找一找' : prompt
         if (visual) delete clue.dataset.demo
         else
@@ -220,6 +222,7 @@ export function setupGames(
         if (misses >= 2 && (!match || rule === 0)) {
           image.hidden = false
           updateListening = undefined
+          clue.classList.remove('listen-hidden')
           clue.classList.add('preview')
           delete clue.dataset.demo
         }
@@ -237,6 +240,7 @@ export function setupGames(
       delete clue.dataset.demo
       celebrate(clue)
       clue.onclick = null
+      clue.classList.remove('listen-hidden')
       clue.classList.add('solved')
       clue.querySelector('.sample-rule')?.remove()
       image.hidden = false
@@ -289,6 +293,7 @@ export function setupGames(
     english = englishEnabled()
     task = activity
     screen.dataset.task = task
+    screen.parentElement!.classList.add('games-open')
     screen.hidden = false
     if (task === 'garage') {
       header('选一辆车')
@@ -310,6 +315,7 @@ export function setupGames(
         Array.from(tabs.querySelectorAll('button:not(.language)')).forEach(
           (tab, i) => tab.setAttribute('aria-pressed', String(i === next)),
         )
+        row.classList.toggle('trio', garages[page].ids.length === 3)
         row.replaceChildren(
           ...garages[page].ids.map((id) =>
             vehicle(id, () => choose(id, english)),

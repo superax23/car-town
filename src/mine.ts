@@ -220,6 +220,7 @@ export function mineGame(
     change.textContent = '重新寻宝'
     const found = treasures[current()]
     const sorting = state.delivered && !!found
+    ui.closest('main')!.classList.toggle('delivered', state.delivered)
     ui.dataset.phase = sorting
       ? 'sort'
       : state.delivered

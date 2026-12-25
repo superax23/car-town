@@ -235,10 +235,10 @@ export function cityDirections(kit: CityKit) {
         'transform',
         'translate(' + (50 + col * 34) + ' ' + (50 + row * 34) + ')',
       )
-      controls.parentElement!.append(compass)
+      const panel = controls.parentElement!
+      panel.prepend(compass)
       gestures = new AbortController()
       let swipe: { x: number; y: number; id: number } | undefined
-      const panel = controls.parentElement!
       panel.addEventListener(
         'pointerdown',
         (event) => {

@@ -51,12 +51,12 @@
   }
 }
 @media (orientation: landscape) and (max-height: 500px) {
-  #transit:has(.route-map) .route-strip {
+  #transit .route-map ~ .route-strip {
     font-size: 14px;
     top: var(--below-head);
     padding: 2px 6px;
   }
-  #transit:has(.route-map) .route-strip span {
+  #transit .route-map ~ .route-strip span {
     padding-block: 2px;
   }
   #transit .directions button {

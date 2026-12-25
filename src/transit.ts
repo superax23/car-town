@@ -212,7 +212,7 @@ export function setupTransit(
       steering = 0
       for (const m of markers) m.node.remove()
       markers = []
-      controls.classList.remove('moving-controls')
+      controls.classList.remove('moving-controls', 'ride-prompt')
       controls.replaceChildren()
     }
     function button(label: string, run: () => void) {
@@ -239,6 +239,7 @@ export function setupTransit(
       markers.push({ node, point })
     }
     function prompt(message: string) {
+      controls.classList.add('ride-prompt')
       controls.textContent = message
       say(message)
     }
@@ -277,7 +278,8 @@ export function setupTransit(
       return new Promise<number>((resolve) => {
         world.seats.forEach((x, slot) => {
           if (onboard.some((p) => p.slot === slot)) return
-          marker('座位' + (slot + 1), [pos.x + x, 1.45, pos.z - 0.5], () => {
+          // Mark an empty seat through its window, above the solid side panel.
+          marker('座位' + (slot + 1), [pos.x + x, 2.65, pos.z + 1.35], () => {
             clear()
             resolve(slot)
           })
@@ -561,7 +563,7 @@ export function setupTransit(
       indicator.visible = turning && Math.sin(time * 13) > 0
       wiping = Math.max(0, wiping - dt)
       wiper.rotation.x = Math.sin(wiping * Math.PI * 2.5) * 0.9
-      world.draw(time, door, red)
+      world.draw(time, red, door)
       for (const { node, point } of markers) {
         const [x, y] = world.project(...point)
         node.style.left = x + 'px'

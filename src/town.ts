@@ -318,9 +318,12 @@ export function createTown(
         ['house', 'mine', 'bridge'].includes(id) ||
         (id === 'road' && projects.road)
       const truck = id === 'works' && projects.built
-      const overlay = hideBadge
-        ? ''
-        : `<i class="${truck ? 'site-truck' : ''}">${art}</i>`
+      const previewClass = truck
+        ? 'site-truck'
+        : vehicle !== undefined
+          ? 'vehicle-preview'
+          : ''
+      const overlay = hideBadge ? '' : `<i class="${previewClass}">${art}</i>`
       button.innerHTML =
         landmark(id, color, projects) + overlay + '<span>' + name + '</span>'
       const outcome = tripResult(id)

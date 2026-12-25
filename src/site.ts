@@ -62,6 +62,7 @@ export function setupSite(
   effect: (id: number) => void,
 ) {
   const ui = document.querySelector<HTMLElement>('#site')!
+  const main = ui.parentElement!
   const title = ui.querySelector<HTMLElement>(
     ':scope > .site-name .site-title',
   )!
@@ -125,7 +126,7 @@ export function setupSite(
         world.house.repaint(i)
         button.style.setProperty('--paint', world.house.colors[i])
       }
-      ui.classList.toggle('evening', world.house.lit)
+      main.classList.toggle('evening', world.house.lit)
       if (progress === finish) world.house.save()
       tone(440 + 90 * i, 0.2)
       lastDraw = ''
@@ -242,7 +243,7 @@ export function setupSite(
     car.select(actor)
     car.paint.color.set(palette[paintIndex(actor)])
     ui.classList.toggle('finished', done)
-    ui.classList.toggle('evening', building && world!.house.lit)
+    main.classList.toggle('evening', building && world!.house.lit)
     again.hidden = !done
     if (done) {
       for (let i = 0; i < 30; i++) {
@@ -404,7 +405,7 @@ export function setupSite(
     lastDraw = ''
   }
   function open(selected: number, stop?: Destination) {
-    ui.classList.remove('evening')
+    main.classList.remove('evening')
     freeIndex = undefined
     ui.classList.toggle('road', stop === 'road')
     driver = selected

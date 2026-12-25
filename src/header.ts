@@ -1,4 +1,5 @@
 import { version } from '../package.json'
+import { closeDialog, showDialog } from './dialog'
 import { icon } from './icons'
 import './header.css'
 
@@ -9,20 +10,23 @@ const menu = document.querySelector<HTMLDialogElement>('#settings-menu')!
 back.innerHTML = icon('back')
 settings.innerHTML = icon('settings')
 
-export function setupSettings(openFamily: () => void) {
+export function setupSettings(prepareFamily: () => HTMLDialogElement) {
   const about = document.querySelector<HTMLDialogElement>('#about')!
+  const done = about.querySelector<HTMLButtonElement>('.panel-done')!
   const full = document.querySelector<HTMLButtonElement>('#full')!
   const notice = document.querySelector<HTMLElement>('#fullscreen-notice')!
 
   settings.onclick = () => {
     updateFullscreen()
-    menu.showModal()
+    showDialog(menu)
     settings.setAttribute('aria-expanded', 'true')
   }
-  menu.onclose = () => settings.setAttribute('aria-expanded', String(menu.open))
+  menu.addEventListener('close', () => {
+    settings.setAttribute('aria-expanded', String(menu.hasAttribute('open')))
+  })
   for (const dialog of [menu, about]) {
     dialog.onclick = (event) => {
-      if (event.target === dialog) dialog.close()
+      if (event.target === dialog) closeDialog()
     }
   }
 
@@ -38,9 +42,8 @@ export function setupSettings(openFamily: () => void) {
   document.addEventListener('fullscreenchange', () => {
     updateFullscreen()
     // Entering fullscreen puts the page above an already open modal.
-    if (document.fullscreenElement && menu.open) {
-      menu.close()
-      menu.showModal()
+    if (document.fullscreenElement && menu.hasAttribute('open')) {
+      showDialog(menu)
       full.focus()
     }
   })
@@ -59,21 +62,31 @@ export function setupSettings(openFamily: () => void) {
     }
   }
 
+  function openPanel(dialog: HTMLDialogElement) {
+    if (!menu.hasAttribute('open')) return
+    const heading = dialog.querySelector<HTMLElement>(
+      '.family-heading, .about-card',
+    )!
+    heading.prepend(done)
+    done.setAttribute(
+      'aria-label',
+      dialog === about ? '关闭关于' : '关闭家长中心',
+    )
+    done.onclick = closeDialog
+    showDialog(dialog)
+  }
   document.querySelector<HTMLButtonElement>('#family-entry')!.onclick = () => {
-    menu.close()
-    openFamily()
+    openPanel(prepareFamily())
   }
   about.querySelector('.about-car')!.innerHTML = icon('logo')
   about.querySelector('#version')!.textContent = '版本 ' + version
-  about.querySelector('button')!.onclick = () => about.close()
   document.querySelector<HTMLButtonElement>('#about-entry')!.onclick = () => {
-    menu.close()
-    about.showModal()
+    openPanel(about)
   }
 }
 
 export function setHeader(name: string, returnTo: string, goBack: () => void) {
-  if (menu.open) menu.close()
+  closeDialog()
   settings.hidden = true
   title.textContent = name
   back.hidden = false

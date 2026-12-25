@@ -228,7 +228,7 @@ nav button[aria-pressed='true'] span {
   transition: width 0.18s;
 }
 
-main:has(#driveway:not([hidden])) #world {
+main[data-mode='drive'] #world {
   height: 116%;
   transform: translateY(-19%);
 }
@@ -255,7 +255,7 @@ h1 {
   #world {
     background-size: 170% 100%;
   }
-  main:has(#driveway:not([hidden])) #world {
+  main[data-mode='drive'] #world {
     height: 116%;
     transform: translateY(-19%);
   }
@@ -367,7 +367,7 @@ h1 {
   background: linear-gradient(#55c8f3bb, #ddfffa88 65%, #fff0bdbc);
   backdrop-filter: blur(7px);
 }
-main:has(#games:not([hidden])) :is(#car, #platform, #extras, nav, #effects) {
+main.games-open :is(#car, #platform, #extras, nav, #effects) {
   visibility: hidden;
 }
 .bar {
@@ -463,7 +463,7 @@ main:has(#games:not([hidden])) :is(#car, #platform, #extras, nav, #effects) {
   max-width: 90%;
   object-fit: contain;
 }
-.clue:has(img[hidden])::before {
+.clue.listen-hidden::before {
   content: '?';
   font-size: 2.6em;
   color: #ffda56;
@@ -639,16 +639,16 @@ nav button[data-id='action'] {
   --base: #ce4c9b;
 }
 @media (max-aspect-ratio: 1/1) {
-  nav:has([data-id='action']) {
+  main[data-mode='play'] nav {
     --key: 14vw;
     gap: 2vw;
   }
-  nav:has([data-id='action']) button {
+  main[data-mode='play'] nav button {
     font-size: min(4vw, 21px);
   }
 }
 @media (min-aspect-ratio: 7/10) and (max-aspect-ratio: 1/1) {
-  nav:has([data-id='action']) {
+  main[data-mode='play'] nav {
     --key: 11vh;
   }
 }
@@ -722,9 +722,6 @@ main #extras button {
   box-shadow: 0 3px #b87435;
   border: 2px solid white;
 }
-.clue:has(.sample-rule):before {
-  display: none;
-}
 .sample-rule {
   font-size: min(12vw, 12vh);
   line-height: 1.25;
@@ -773,7 +770,7 @@ main #extras button[aria-pressed='true'] {
     linear-gradient(#86d4f8, #d9f5ff 64%, #fff 64% 66%, #fff3d5 66%);
 }
 @media (orientation: landscape) {
-  #games .collection:has(> :last-child:nth-child(3)) {
+  #games .collection.trio {
     margin-block: auto;
   }
 }
@@ -811,7 +808,7 @@ main #extras #change-car {
   line-height: 1;
 }
 @media (max-width: 600px) {
-  main #extras:has(#change-car) button {
+  main[data-mode='play'] #extras button {
     padding-inline: 0.45em;
     font-size: 3.5vw;
   }

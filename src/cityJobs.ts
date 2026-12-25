@@ -26,7 +26,7 @@ const jobs = {
 } as const
 type Job = keyof typeof jobs
 export function isJob(key: string): key is Job {
-  return Object.hasOwn(jobs, key)
+  return Object.prototype.hasOwnProperty.call(jobs, key)
 }
 type Point = [number, number, number]
 const red = 0xff493f,
@@ -106,7 +106,6 @@ export function startJob(
       0.56,
     )
   let siren = false
-  let rearOpen = 0
   function frame(dt: number) {
     if (document.hidden) return
     time += dt
@@ -114,7 +113,7 @@ export function startJob(
     tick?.(dt)
     flash.visible = siren && Math.sin(time * 14) > 0
     truck.roll(world.drivingDistance)
-    world.draw(time, rearOpen, redLight)
+    world.draw(time, redLight)
     for (const [node, obj] of pins) {
       const [x, y] = project(obj)
       const margin = node.offsetWidth / 2 + 5
@@ -1131,7 +1130,7 @@ export function startJob(
     }
   }
   // Replace the display model's solid cargo box with a hollow compartment.
-  // The floor stays visible while the hatch rolls up and the near wall fades.
+  // Only the rear shutter moves. The walls and roof always stay solid.
   function rescueVan(medic: boolean) {
     truck.equipment.visible = false
     const stripe = medic ? red : green
@@ -1173,14 +1172,13 @@ export function startJob(
         )
       part(vehicle, 'round', gold, 0.55, 2.92, 0, 0.52, 0.26, 0.65)
     }
-    world.cutaway(shell)
     const shutter = group(vehicle, -2.42, 3.4, 0)
     part(shutter, 'round', stripe, 0, -0.9, 0, 0.14, 1.8, 2.34)
     part(shutter, 'round', ice, -0.08, -0.62, 0, 0.14, 0.8, 1.95)
     part(shutter, 'round', white, -0.11, -1.42, 0, 0.12, 0.14, 0.58)
     return (open: boolean) =>
       tween(0.62, (t) => {
-        rearOpen = open ? t : 1 - t
+        const rearOpen = open ? t : 1 - t
         shutter.scale.y = 1 - rearOpen * 0.95
       })
   }

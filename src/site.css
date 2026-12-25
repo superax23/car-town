@@ -13,10 +13,10 @@
 #site button {
   pointer-events: auto;
 }
-main:has(#site:not([hidden])) #world {
+main[data-mode='site'] #world {
   background: #ffd897 url(./worksite.svg) center top/100% 56% no-repeat;
 }
-main:has(#site:not([hidden])) :is(#platform, nav, #extras, #effects) {
+main[data-mode='site'] :is(#platform, nav, #extras, #effects) {
   display: none;
 }
 .crew {
@@ -200,7 +200,7 @@ main:has(#site:not([hidden])) :is(#platform, nav, #extras, #effects) {
   }
 }
 @media (max-aspect-ratio: 7/10) {
-  main:has(#site:not([hidden])) #world {
+  main[data-mode='site'] #world {
     background-size: 100% 63%;
   }
 }
@@ -344,7 +344,7 @@ main:has(#site:not([hidden])) :is(#platform, nav, #extras, #effects) {
   pointer-events: none;
 }
 
-main:has(#site.evening:not([hidden])) #world {
+main[data-mode='site'].evening #world {
   background:
     radial-gradient(circle at 79% 34%, #fff7c3 0 3vmin, transparent 3.2vmin),
     linear-gradient(#273972, #9779b4 42%, #ffc598 56%, #967b88 56%, #645376);

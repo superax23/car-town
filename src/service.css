@@ -1,4 +1,4 @@
-main:has(#service:not([hidden])) :is(#platform, #effects, #car, nav) {
+main[data-mode='service'] :is(#platform, #effects, #car, nav) {
   display: none;
 }
 #service {

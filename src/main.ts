@@ -8,7 +8,7 @@ import { dashboard, travel, levelOf, setLevel, type Measure } from './condition'
 import { setupStudio } from './studio'
 import { setHeader, setupSettings } from './header'
 import { setupService } from './service'
-import { vehicleSound } from './sounds'
+import { playHorn, stopHorn, vehicleSound } from './sounds'
 import { createTown, type Destination } from './town'
 import { setupSite } from './site'
 import { fleet, palette, paintIndex } from './fleet'
@@ -20,6 +20,7 @@ import { Vector3 } from 'three'
 import { createCar } from './car'
 import { icon } from './icons'
 
+const main = document.querySelector('main')!
 const canvas = document.querySelector<HTMLCanvasElement>('#car')!
 const car = createCar(canvas)
 const effects = document.querySelector<HTMLCanvasElement>('#effects')!
@@ -58,29 +59,52 @@ function say(text: string, language = 'zh-CN', unavailable?: () => void) {
   }
   speechSynthesis.speak(voice)
 }
+function soundContext() {
+  if (muted || document.hidden || !window.AudioContext) return
+  if (!audio || audio.state === 'closed') {
+    try {
+      audio = new AudioContext()
+    } catch {
+      // Audio may be unavailable. Keep touch controls and speech usable.
+      return
+    }
+  }
+  if (audio.state !== 'running') {
+    void audio.resume().catch(() => {
+      // After an interruption Safari may require another tap to resume.
+    })
+  }
+  return audio
+}
 function effect(
   id: number,
   action: Parameters<typeof vehicleSound>[2] = 'work',
 ) {
-  if (muted || !window.AudioContext) return
-  audio ??= new AudioContext()
-  if (audio.state === 'suspended') void audio.resume()
-  vehicleSound(audio, id, action)
+  if (muted || document.hidden) return
+  if (action === 'horn') {
+    void playHorn(id).catch((error) => {
+      if (error.name === 'AbortError') return
+      const context = soundContext()
+      if (context) vehicleSound(context, id, action)
+    })
+    return
+  }
+  const context = soundContext()
+  if (context) vehicleSound(context, id, action)
 }
 function tone(hz: number, duration = 0.12, delay = 0) {
-  if (muted || !window.AudioContext) return
-  audio ??= new AudioContext()
-  if (audio.state === 'suspended') void audio.resume()
-  const osc = audio.createOscillator()
-  const gain = audio.createGain()
+  const context = soundContext()
+  if (!context) return
+  const osc = context.createOscillator()
+  const gain = context.createGain()
   osc.type = 'sine'
-  const start = audio.currentTime + delay
+  const start = context.currentTime + delay
   osc.frequency.setValueAtTime(hz, start)
   osc.frequency.exponentialRampToValueAtTime(hz * 1.24, start + duration)
   gain.gain.setValueAtTime(0.001, start)
   gain.gain.linearRampToValueAtTime(0.11, start + 0.012)
   gain.gain.exponentialRampToValueAtTime(0.001, start + duration)
-  osc.connect(gain).connect(audio.destination)
+  osc.connect(gain).connect(context.destination)
   osc.start(start)
   osc.stop(start + duration)
 }
@@ -88,6 +112,7 @@ sound.onclick = () => {
   muted = !muted
   storage.setItem('muted', muted ? 'yes' : 'no')
   if (muted) {
+    stopHorn()
     window.speechSynthesis?.cancel()
     void audio?.close()
     audio = undefined
@@ -168,7 +193,7 @@ function goBack() {
   else showTown()
 }
 function backLabel() {
-  return historyStack.at(-1)?.label ?? '返回上一级'
+  return historyStack[historyStack.length - 1]?.label ?? '返回上一级'
 }
 function leaveGarage(next: Mode) {
   remember('回车库', returnToGarage)
@@ -202,6 +227,7 @@ const transit = setupTransit(car, say, tone, effect, goBack)
 const { map: town, show: showMap } = createTown(enterTownStop, preview)
 function showTown() {
   switchMode('play')
+  main.dataset.mode = 'town'
   showMap()
   historyStack.length = 0
 }
@@ -229,7 +255,8 @@ const games = setupGames(
   preview,
   (id, english) => {
     games.close()
-    if (historyStack.at(-1)?.restore === returnToGarage) historyStack.pop()
+    if (historyStack[historyStack.length - 1]?.restore === returnToGarage)
+      historyStack.pop()
     else remember('回选车', () => games.open('garage'))
     seeVehicle(id)
     selectVehicle(id)
@@ -397,6 +424,7 @@ function layout() {
 window.addEventListener('resize', layout)
 const trip = journey(asphalt, say)
 function switchMode(next: Mode, stop?: Destination, resume?: () => void) {
+  stopHorn()
   exploring = false
   if (next === 'drive' && mode !== 'drive') trip.reset()
   trip.close()
@@ -427,6 +455,9 @@ function switchMode(next: Mode, stop?: Destination, resume?: () => void) {
   extras.hidden = next !== 'play'
   car.select(selected)
   mode = next
+  main.dataset.mode = next
+  if (next === 'site') main.dataset.site = stop
+  else delete main.dataset.site
   started = performance.now()
   pointer = undefined
   jump = 0
@@ -437,6 +468,7 @@ function switchMode(next: Mode, stop?: Destination, resume?: () => void) {
   meter.hidden = !washSteps.includes(next)
   status.hidden = next === 'play'
   status.textContent = ''
+  status.classList.remove('wash-instruction')
   menu.replaceChildren()
   menu.toggleAttribute('data-finished', next === 'clean' || next === 'arrived')
   carX = lane = 0
@@ -576,6 +608,7 @@ function switchMode(next: Mode, stop?: Destination, resume?: () => void) {
     replay.textContent = status.textContent
     if (englishEnabled() && word) replay.textContent += ' · ' + word
     replay.onclick = repeat
+    status.classList.add('wash-instruction')
     status.replaceChildren(replay)
     repeat()
   }
@@ -872,11 +905,12 @@ let hiddenAt = 0
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) {
     hiddenAt = performance.now()
+    stopHorn()
     if (audio?.state === 'running') void audio.suspend()
     window.speechSynthesis?.cancel()
   } else if (hiddenAt) {
     started += performance.now() - hiddenAt
-    if (audio?.state === 'suspended' && !muted) void audio.resume()
+    if (audio) soundContext()
     hiddenAt = 0
   }
 })
@@ -1083,6 +1117,5 @@ function frame(now: number) {
   requestAnimationFrame(frame)
 }
 showTown()
-const openFamily = setupFamily(town, say)
-setupSettings(openFamily)
+setupSettings(setupFamily(town, say))
 requestAnimationFrame(frame)

@@ -11,10 +11,10 @@
   box-shadow: 0 4px #478acd;
   font-size: clamp(16px, 2.8vh, 28px);
 }
-#site:has(#bridge:not([hidden])) > :not(#bridge) {
+main[data-site='bridge'] #site > :not(#bridge) {
   display: none;
 }
-main:has(#site #bridge:not([hidden])) #world {
+main[data-mode='site'][data-site='bridge'] #world {
   background:
     radial-gradient(ellipse 23% 20% at 12% 46%, #7dd896 99%, transparent 100%),
     radial-gradient(ellipse 27% 26% at 89% 47%, #79d7b6 99%, transparent 100%),

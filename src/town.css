@@ -76,7 +76,7 @@
   box-shadow: 0 0.17em #699953;
   margin-top: -0.4em;
 }
-main:has(#town:not([hidden])) :is(nav, #extras, #car, #effects, #platform) {
+main[data-mode='town'] :is(nav, #extras, #car, #effects, #platform) {
   display: none;
 }
 @media (max-aspect-ratio: 1/1) {
@@ -94,7 +94,7 @@ main:has(#town:not([hidden])) :is(nav, #extras, #car, #effects, #platform) {
   }
 }
 
-#town i:has(img) {
+#town i.vehicle-preview {
   width: 62%;
   top: 25%;
 }

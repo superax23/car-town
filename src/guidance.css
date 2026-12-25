@@ -203,10 +203,6 @@ main #extras .picture-action svg {
   width: 34px;
   display: block;
 }
-#transit .route-strip .wanted-animal svg {
-  width: 100%;
-}
-
 /* Leave the completed scene still and keep replay visually secondary. */
 main button[data-replay]:not(:active) {
   background: #fffcef;

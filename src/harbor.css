@@ -40,7 +40,7 @@
   #transit .dock-actions {
     bottom: 17%;
   }
-  #transit:has(.dock-field) .route-strip {
+  #transit .dock-field ~ .route-strip {
     top: 21%;
   }
 }

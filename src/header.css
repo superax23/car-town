@@ -51,12 +51,43 @@
   -webkit-text-stroke: 0.21em white;
   filter: drop-shadow(0 3px #27749e59);
 }
-#scene-header:has(#home:not([hidden])) #logo {
+#home:not([hidden]) + h1 #logo {
   display: none;
 }
-#scene-header:has(#home[hidden]) h1 {
+#home[hidden] + h1 {
   left: 0;
   translate: none;
+}
+#logo svg,
+.family-car svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+}
+dialog:not([open]) {
+  display: none !important;
+}
+.dialog-shade {
+  position: fixed;
+  inset: 0;
+  z-index: 101;
+  background: #10345092;
+  touch-action: none;
+}
+dialog.dialog-fallback {
+  position: fixed;
+  z-index: 102;
+  display: block;
+  overflow: auto;
+  margin: 0;
+}
+dialog.dialog-fallback:not(#settings-menu) {
+  left: 50%;
+  top: 50%;
+  right: auto;
+  bottom: auto;
+  transform: translate(-50%, -50%);
 }
 #scene-header #settings[aria-expanded='true'] {
   background: #ffdf78;
@@ -165,21 +196,27 @@
 }
 #about {
   width: min(340px, 90vw);
+  background: white;
   text-align: center;
 }
 .about-card {
   padding: 0 0 20px;
 }
-.about-card button {
+#family .panel-done,
+#about .panel-done {
   position: absolute;
   top: 10px;
   right: 10px;
-  width: 44px;
+  width: 60px;
   height: 44px;
   background: #fffef5;
-  border-radius: 50%;
-  font-size: 27px;
+  color: #15547d;
+  border-radius: 22px;
+  box-shadow: 0 3px #3e9fcf75;
+  font-size: 16px;
+  font-weight: 700;
   line-height: 1;
+  touch-action: manipulation;
 }
 .about-car {
   background: linear-gradient(#83d8ff, #d4f6ff 78%, #a5e47c 78%);
@@ -270,7 +307,7 @@ main #washMeter {
   }
 }
 @media (max-aspect-ratio: 1/1) {
-  #scene-header:has(#home:not([hidden])) h1 {
+  #home:not([hidden]) + h1 {
     font-size: min(5.4vw, 4vh);
   }
   #site .site-name {
@@ -289,7 +326,7 @@ main #washMeter {
     bottom: calc(10% + 18vw + 30px);
   }
 }
-main #status:has(.wash-prompt) {
+main #status.wash-instruction {
   font-size: min(clamp(15px, 3vh, 28px), 6vw);
   bottom: max(5vh, env(safe-area-inset-bottom));
   padding: 0;

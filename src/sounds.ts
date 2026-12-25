@@ -1,14 +1,32 @@
 /// <reference types="vite/client" />
 import { energyOf } from './condition'
+import hornUrl from './audio/horn.wav?inline'
 
 const activeEffect = new WeakMap<AudioContext, GainNode>()
+const heavyVehicles = new Set([
+  1, 3, 4, 6, 7, 9, 10, 11, 12, 13, 14, 15, 16, 18,
+])
+
+// Start playback directly in the tap handler, even if Web Audio is interrupted.
+// One player lets rapid taps restart the horn without stacking the volume.
+const horn = new Audio(hornUrl)
+horn.preservesPitch = false
+export async function playHorn(id: number) {
+  horn.playbackRate = heavyVehicles.has(id) ? 0.8 : id === 17 ? 1.2 : 1
+  if (horn.currentTime) horn.currentTime = 0
+  return horn.play()
+}
+
+export function stopHorn() {
+  if (!horn.paused) horn.pause()
+}
 
 export function vehicleSound(
   ctx: AudioContext,
   id: number,
   action: 'start' | 'horn' | 'work' | 'water' | 'machine' | 'ship',
 ) {
-  const heavy = [1, 3, 4, 6, 7, 9, 10, 11, 12, 13, 14, 15, 16, 18].includes(id)
+  const heavy = heavyVehicles.has(id)
   const now = ctx.currentTime
   const output = ctx.createGain()
   output.connect(ctx.destination)
