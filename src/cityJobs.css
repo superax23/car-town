@@ -122,3 +122,54 @@
   width: clamp(44px, 10vmin, 96px);
   height: clamp(52px, 15vmin, 108px);
 }
+/* The lights themselves are also tappable. Leave the lamps unobstructed. */
+#transit .signal-choice {
+  width: max(46px, 14vmin);
+  height: max(46px, 14vmin);
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  padding: 0;
+}
+.walk-signal {
+  position: absolute;
+  pointer-events: none;
+  transform: translate(-50%, -100%);
+  width: clamp(36px, 10vmin, 66px);
+  color: #ff6261;
+  background: #172f46;
+  border: 2px solid #fff9dc;
+  border-radius: 22%;
+  padding: 4px;
+  box-shadow: 0 3px #16263866;
+}
+.walk-signal svg {
+  display: block;
+  width: 100%;
+}
+.walk-signal.go {
+  color: #50ff96;
+}
+.walk-signal.go .stand,
+.walk-signal:not(.go) .walk {
+  display: none;
+}
+/* Keep the far curb and both sets of lights visible on short screens. */
+@media (min-aspect-ratio: 4/5) {
+  #transit .crossing-prompt,
+  #transit .junction-prompt {
+    font-size: clamp(14px, 3.6vh, 20px);
+    white-space: normal;
+    text-align: center;
+    padding: 4px 8px;
+  }
+  #transit .crossing-prompt {
+    left: 3vw;
+    transform: none;
+    max-width: 42vw;
+  }
+  #transit .junction-prompt {
+    max-width: 33vh;
+    text-wrap: balance;
+  }
+}

@@ -176,7 +176,7 @@ const names: Record<string, string> = {
   回到家人身边: 'house',
   指挥交通: 'signal',
   交通小课堂: 'road',
-  红灯停: 'stop',
+  让车停下: 'stop',
   绿灯行: 'start',
   让人先走: 'walk',
   礼让行人: 'walk',

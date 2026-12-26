@@ -9,6 +9,7 @@ import { startJob, isJob } from './cityJobs'
 import {
   cityWorld,
   blockLength,
+  crossingBeforeStop,
   stopZ,
   curbZ,
   facePoint,
@@ -502,7 +503,6 @@ export function setupTransit(
       button('出发', () => {
         effect(id, 'start')
         if (station === 0) describe(say, fleet[id].english)
-        red = true
         turning = pos.z === stopZ
         const start = pos.x,
           z = pos.z
@@ -510,7 +510,12 @@ export function setupTransit(
           7,
           (t) => {
             pos.x = start + 27 * smooth(t)
-            if (pos.x - start >= 9) turning = false
+            if (pos.x - start >= 9) {
+              turning = false
+              // Let oncoming vehicles clear the stripes before stopping both lanes.
+              if (!red && world.crossingClear(stopX() - crossingBeforeStop))
+                red = true
+            }
             pos.z =
               z +
               (2 - z) * smooth(Math.min(1, (pos.x - start) / 9)) +

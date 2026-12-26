@@ -10,6 +10,8 @@ import { passenger } from './passengers'
 import {
   cityWorld,
   blockLength,
+  crossingBeforeStop,
+  curbZ,
   riders,
   facePoint,
   walkTo,
@@ -36,6 +38,7 @@ export function isJob(key: string): key is Job {
   return Object.prototype.hasOwnProperty.call(jobs, key)
 }
 type Point = [number, number, number]
+type RightOfWay = 'horizontal' | 'vertical' | 'pedestrians' | 'none'
 const red = 0xff493f,
   gold = 0xffbb19,
   green = 0x23b887,
@@ -95,8 +98,9 @@ export function startJob(
   const pins = new Map<HTMLButtonElement, T.Object3D>()
   let time = 0,
     speed = 1,
-    redLight = false,
     active = true
+  let rightOfWay: RightOfWay = 'horizontal'
+  let walkSignal: { element: HTMLElement; position: Point } | undefined
   let motion: ((dt: number) => void) | undefined
   let tick: ((dt: number) => void) | undefined
   const flash = group(vehicle, 0.63, 3.32, 0)
@@ -120,7 +124,13 @@ export function startJob(
     tick?.(dt)
     flash.visible = siren && Math.sin(time * 14) > 0
     truck.roll(world.drivingDistance)
-    world.draw(time, redLight)
+    world.draw(time, rightOfWay !== 'horizontal')
+    if (walkSignal) {
+      const [x, y] = world.project(...walkSignal.position)
+      walkSignal.element.style.left = x + 'px'
+      walkSignal.element.style.top = y + 'px'
+      walkSignal.element.hidden = false
+    }
     for (const [node, obj] of pins) {
       const [x, y] = project(obj)
       const margin = node.offsetWidth / 2 + 5
@@ -148,7 +158,7 @@ export function startJob(
         actionArt(color + (text.includes('包裹') ? '包裹' : '屋')),
       )
     }
-    if (wanted) label.prepend(wanted)
+    if (wanted && !walkSignal) label.prepend(wanted)
     say(text)
   }
   function button(
@@ -221,8 +231,8 @@ export function startJob(
           const pin = button('', () => option.click(), trafficLights[i])
           pin.setAttribute('aria-label', i ? '向上的红绿灯' : '向右的红绿灯')
           pin.classList.add('signal-choice')
-          pin.innerHTML = actionArt(name)
-        } else if (names.length === 1) guide(option, { voice: name })
+        }
+        if (names.length === 1) guide(option, { voice: name })
       })
     })
   }
@@ -328,50 +338,98 @@ export function startJob(
     view.width = 14
   }
   dock()
+  // The car and pedestrian signals share one phase. All lanes stay stopped
+  // until the last walker is on the opposite sidewalk.
+  function crossingSignals(
+    position: Point,
+    updateLanes?: (phase: RightOfWay) => void,
+  ) {
+    const element = document.createElement('div')
+    element.className = 'walk-signal'
+    element.hidden = true
+    const promptClass = view.overhead ? 'junction-prompt' : 'crossing-prompt'
+    label.classList.add(promptClass)
+    element.setAttribute('role', 'img')
+    element.innerHTML = `<svg aria-hidden="true" viewBox="0 0 36 42" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round">
+      <g class="stand"><circle cx="18" cy="6" r="4" fill="currentColor" stroke="none"/>
+        <path d="M10 22V14Q18 11 26 14V22M18 14V24M14 23V37M22 23V37"/>
+      </g>
+      <g class="walk"><circle cx="21" cy="6" r="4" fill="currentColor" stroke="none"/>
+        <path d="M6 21L12 14L20 13L25 21L31 22M20 13L16 24L24 28L27 37M16 24L12 32L5 36"/>
+      </g>
+    </svg>`
+    ui.append(element)
+    walkSignal = { element, position }
+    function allow(phase: RightOfWay) {
+      rightOfWay = phase
+      updateLanes?.(phase)
+      const walking = phase === 'pedestrians'
+      element.classList.toggle('go', walking)
+      element.setAttribute('aria-label', walking ? '行人绿灯' : '行人红灯')
+    }
+    allow('horizontal')
+    async function cross(walkers: T.Group[], side: number) {
+      allow('none')
+      await tween(0.45, () => {})
+      allow('pedestrians')
+      prompt('行人绿灯，走斑马线')
+      await tween(0.4, () => {})
+      const start = walkers.map((walker) => walker.position.clone())
+      const distance =
+        Math.abs(start[0].z) + Math.abs(start[start.length - 1].z)
+      await tween(walkers.length === 1 ? 2.8 : 3.3, (t) => {
+        walkers.forEach((walker, i) => {
+          walker.position.z = start[i].z - side * distance * t
+          walker.position.y =
+            start[i].y + 0.12 * Math.abs(Math.sin(t * 12 * Math.PI))
+        })
+      })
+      allow('none')
+      label.textContent = ''
+      await tween(0.4, () => {})
+    }
+    function remove() {
+      label.classList.remove(promptClass)
+      element.remove()
+      walkSignal = undefined
+    }
+    return { allow, cross, remove }
+  }
   // Only the outbound trip may get a crossing event. The return trip stays short.
   const crossingEvent = random(3)
   async function yieldAtCrossing(start: number) {
-    const crossing = start + blockLength - 21
+    const crossing = start + blockLength - crossingBeforeStop
     const side = crossingEvent === 1 ? 1 : -1
     const walker = actor(random(4), scene, crossing, 0.22, side * 6.6)
     facePoint(walker, crossing, 0)
-    redLight = true
+    const lights = crossingSignals([crossing + 2, 0.2, -curbZ])
     const offset = view.offset
     await tween(1.7, (t) => {
       vehicle.position.x = start + 19 + 8 * t
-      view.offset = offset + 2 * t
+      view.offset = offset + 3 * t
     })
     // Let any oncoming car already on the stripes clear them before the walk.
     await new Promise<void>((resolve) => {
       const previous = tick
       tick = (dt) => {
         previous?.(dt)
-        if (
-          world.traffic.some(
-            (auto) => Math.abs(auto.position.x - crossing) < 4.2,
-          )
-        )
-          return
-        view.trafficStopped = true
+        if (!world.crossingClear(crossing)) return
+        lights.allow('none')
         tick = previous
         resolve()
       }
     })
-    if (isRescue) prompt('红灯停，让小动物先走')
-    else await action('礼让行人', '红灯停，让小动物先走')
-    await tween(2.6, (t) => {
-      walker.position.z = side * (6.6 - 13.2 * t)
-      walker.position.y = 0.22 + 0.12 * Math.abs(Math.sin(t * 12 * Math.PI))
-    })
+    if (!isRescue) await action('礼让行人', '小车停稳，等行人绿灯')
+    await lights.cross([walker], side)
     tone(720)
-    redLight = false
-    view.trafficStopped = false
-    if (isRescue) prompt('绿灯亮了，出发！')
-    else await action('绿灯出发')
+    lights.allow('horizontal')
+    if (isRescue) prompt('车行绿灯，出发！')
+    else await action('绿灯出发', '车行绿灯，出发！')
     await tween(2.8, (t) => {
       vehicle.position.x = start + 27 + (blockLength - 36) * t
-      view.offset = offset + 2 * (1 - t)
+      view.offset = offset + 3 * (1 - t)
     })
+    lights.remove()
     walker.removeFromParent()
   }
   async function drive(
@@ -1494,7 +1552,7 @@ export function startJob(
         part(spot, 'box', 0x576a83, 0, 0.26, side * 16, 6.6, 0.1, 32)
         for (let n = 0; n < 5; n++)
           part(spot, 'box', white, 0, 0.33, side * (4 + n * 2), 0.12, 0.05, 1)
-        for (let i = -3; i <= 3; i++)
+        for (let i = -5; i <= 5; i++)
           part(spot, 'box', white, side * 4.35, 0.33, i, 1.53, 0.05, 0.52)
       }
       const side = random(2) ? 1 : -1
@@ -1504,7 +1562,7 @@ export function startJob(
         : undefined
       facePoint(walker, 4.35, 0)
       if (companion) facePoint(companion, 4.35, 0)
-      const signal = group(spot, 6.55, 0.35, 4.8)
+      const signal = group(spot, -6.55, 0.35, -4.8)
       part(signal, 'wheel', ink, 0, 1, 0, 0.22, 2, 0.22)
       part(signal, 'round', ink, 0, 2, 0, 1.75, 0.56, 3)
       const stop = part(signal, 'ball', red, 0, 2.4, -0.68, 1, 0.58, 1)
@@ -1532,7 +1590,7 @@ export function startJob(
           0.75,
         )
       tick = () => (emergency.visible = !round && Math.sin(time * 9) > 0)
-      const vertical = group(spot, -4.65, 0.35, -5.6)
+      const vertical = group(spot, -4.95, 0.35, 5.95)
       part(vertical, 'round', ink, 0, 0.7, 0, 2.95, 0.55, 1.75)
       const verticalRed = part(vertical, 'ball', red, -0.69, 1.12, 0, 1, 0.6, 1)
       const verticalGreen = part(
@@ -1546,16 +1604,13 @@ export function startJob(
         0.6,
         1,
       )
-      verticalGreen.visible = false
-      const trafficLights = [
-        group(signal, 0, 2, 2.35),
-        group(vertical, 0, 1, -1.95),
-      ]
-      function light(isRed: boolean) {
-        stop.visible = isRed
-        go.visible = !isRed
-        redLight = isRed
-      }
+      const trafficLights = [group(signal, 0, 2, 0), group(vertical, 0, 1, 0)]
+      const lights = crossingSignals([origin + 6.95, 0.35, 6.25], (phase) => {
+        stop.visible = phase !== 'horizontal'
+        go.visible = phase === 'horizontal'
+        verticalRed.visible = phase !== 'vertical'
+        verticalGreen.visible = phase === 'vertical'
+      })
       if (round) {
         prompt('去下个路口啦！')
         const from = vehicle.position.x
@@ -1564,20 +1619,14 @@ export function startJob(
           view.offset = -7 + 15 * t
         })
       }
-      light(false)
       if (lesson) {
         await action('系好安全带')
         bar(vehicle, gold, [-0.85, 2.5, 1.33], [0.68, 1.35, 1.33], 0.18)
       }
-      await choose('有人等着过马路', ['红灯停'], [group(signal, 0, 2, 0)])
-      light(true)
-      prompt('小动物走斑马线')
-      await tween(3, (t) => {
-        walker.position.z = side * (6.3 - 12.6 * t)
-        walker.position.y = 0.33 + 0.12 * Math.abs(Math.sin(t * 10 * Math.PI))
-        if (companion) companion.position.z = side * (7.65 - 12.6 * t)
-      })
-      if (companion) await move(companion, [4.35, 0.33, -side * 6.35], 0.42)
+      await choose('行人红灯，等一等', ['让车停下'], undefined, 0, [
+        trafficLights[0],
+      ])
+      await lights.cross(companion ? [walker, companion] : [walker], side)
       const emergencyVertical = round === 0
       async function release(isVertical: boolean) {
         siren = !emergencyVertical && !isVertical
@@ -1601,38 +1650,36 @@ export function startJob(
           prompt(isVertical ? '轮到小汽车啦' : '轮到警车啦')
         }
         if (isVertical) {
-          verticalRed.visible = false
-          verticalGreen.visible = true
+          lights.allow('vertical')
           if (!round) effect(8, 'work')
           await tween(3.5, (t) =>
             crossCars.forEach(
               (auto, i) => (auto.position.z = 6.5 + 4.5 * i - 31 * t),
             ),
           )
-          verticalRed.visible = true
-          verticalGreen.visible = false
         } else {
-          light(false)
+          lights.allow('horizontal')
           if (siren) effect(8, 'work')
           await tween(3, (t) => {
             vehicle.position.x = origin - 8 + 15 * t
             view.offset = origin - vehicle.position.x
           })
           siren = false
-          light(true)
         }
+        lights.allow('none')
       }
       await release(emergencyVertical)
       await release(!emergencyVertical)
       tick = undefined
       emergency.visible = false
+      if (lesson || !round) lights.remove()
       if (!lesson && !round) {
         const previous = group(scene, origin, 0, 0)
         previous.add(...spot.children.slice())
       }
     }
-    redLight = false
     if (lesson) {
+      rightOfWay = 'horizontal'
       spot.clear()
       vehicle.position.z = 2
       view.overhead = false

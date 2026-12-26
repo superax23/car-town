@@ -194,15 +194,6 @@ main #extras .picture-action {
 main #extras .picture-action svg {
   width: 1.75em;
 }
-#transit .signal-choice {
-  padding: 4px;
-  border-radius: 50%;
-  min-width: 46px;
-}
-#transit .signal-choice svg {
-  width: 34px;
-  display: block;
-}
 /* Leave the completed scene still and keep replay visually secondary. */
 main button[data-replay]:not(:active) {
   background: #fffcef;

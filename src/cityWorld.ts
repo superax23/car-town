@@ -60,6 +60,7 @@ export function walkTo(
 }
 
 export const blockLength = 54
+export const crossingBeforeStop = 21
 export const stopZ = 4
 export const curbZ = 5.5
 export const riders = ['小兔', '小熊', '小猫', '小狗', '小朋友', '小同学']
@@ -180,7 +181,7 @@ export function cityWorld(
   const clinic = !!tripResult('medic')
   const safeCrossings = !!tripResult('police')
   const spinning: T.Group[] = []
-  const lights: T.Mesh[] = []
+  const lights: { stop: T.Mesh; go: T.Mesh }[] = []
   for (let i = 0; i <= stops.length; i++) {
     const origin = i * blockLength
     for (let k = -3; k <= 2; k++) {
@@ -240,7 +241,8 @@ export function cityWorld(
         }
       }
       tree(x + 4, -7.6)
-      if (Math.abs(k) > 1) tree(x, 9)
+      // Keep the near end of the crossing visible from the curbside camera.
+      if (Math.abs(k) > 1 && (passengerRoute || k !== -2)) tree(x, 9)
     }
     // Low planting keeps the doors and platform visible in portrait view.
     for (let j = 0; j < 6; j++) {
@@ -321,8 +323,9 @@ export function cityWorld(
           0.4,
         )
     }
-    // A raised pedestrian area surrounds a recessed curbside stop.
-    part(street, 'box', 0xffedbd, origin - 27, 0.08, 4.65, 30, 0.24, 1.7)
+    // Keep the full road width at the police junctions.
+    if (id !== 8)
+      part(street, 'box', 0xffedbd, origin - 27, 0.08, 4.65, 30, 0.24, 1.7)
     part(street, 'box', 0xffc533, origin, 0.024, 5.26, 11, 0.03, 0.21)
     for (let j = -5; j <= 5; j++)
       part(street, 'box', cream, origin + j, 0.024, 2.45, 0.6, 0.03, 0.13)
@@ -384,29 +387,34 @@ export function cityWorld(
           )
       }
     }
-    // Crosswalk and signal before each stop.
-    for (let n = -4; n <= 4; n++)
-      part(street, 'box', cream, origin - 21, 0.02, n * 0.85, 3, 0.025, 0.42)
-    if (safeCrossings) {
-      for (const side of [-1, 1]) {
-        part(
-          street,
-          'box',
-          cream,
-          origin - 21 - side * 2.25,
-          0.03,
-          side * 2.65,
-          0.32,
-          0.025,
-          4.9,
-        )
+    // The police game builds its own two-way junctions and signals.
+    if (id !== 8) {
+      const crossing = origin - crossingBeforeStop
+      for (let n = -6; n <= 4; n++)
+        part(street, 'box', cream, crossing, 0.02, n * 0.85, 3, 0.025, 0.42)
+      if (safeCrossings) {
+        for (const side of [-1, 1]) {
+          part(
+            street,
+            'box',
+            cream,
+            crossing - side * 2.25,
+            0.03,
+            side * 2.65,
+            0.32,
+            0.025,
+            4.9,
+          )
+        }
       }
+      const signal = group(street, crossing - 1, 0, -5.8)
+      part(signal, 'wheel', ink, 0, 1.8, 0, 0.19, 3.6, 0.19)
+      part(signal, 'round', ink, 0, 4.1, 0, 1.22, 2.1, 0.55)
+      lights.push({
+        stop: part(signal, 'ball', red, 0, 4.56, 0.28, 0.78, 0.78, 0.17),
+        go: part(signal, 'ball', 0x55dd72, 0, 3.64, 0.28, 0.78, 0.78, 0.17),
+      })
     }
-    const signal = group(street, origin - 22, 0, -5.8)
-    part(signal, 'wheel', ink, 0, 1.8, 0, 0.19, 3.6, 0.19)
-    part(signal, 'round', ink, 0, 4.1, 0, 1.04, 2, 0.55)
-    for (const y of [4.54, 3.68])
-      lights.push(part(signal, 'ball', 0x55dd72, 0, y, 0.28, 0.66, 0.66, 0.17))
     if (name === '医院') {
       for (const i of [0, 1])
         part(
@@ -681,7 +689,10 @@ export function cityWorld(
     overhead: false,
     reverse: false,
     yielding: false,
-    trafficStopped: false,
+  }
+  function crossingClear(crossing: number) {
+    // Keep the whole car behind the stop line, even its front bumper.
+    return traffic.every((auto) => Math.abs(auto.position.x - crossing) >= 4.2)
   }
   const pointer = new T.Vector3()
   function project(x: number, y: number, z: number): [number, number] {
@@ -719,17 +730,14 @@ export function cityWorld(
           panel.userData.center + panel.userData.side * (0.37 + door * 0.76)),
     )
     wheels.forEach((wheel) => (wheel.rotation.z = -x / 0.52))
-    lights.forEach((light, i) => {
-      light.material =
-        materials.get(
-          i % 2 === 0 ? (redLight ? red : ink) : redLight ? ink : 0x55dd72,
-        ) ?? materials.get(ink)!
+    lights.forEach(({ stop, go }) => {
+      stop.visible = redLight
+      go.visible = !redLight
     })
     const dt = Math.min(0.25, time - previousTime)
     previousTime = time
     shoulder += ((view.yielding ? 1 : 0) - shoulder) * (1 - Math.exp(-dt * 3))
-    if (!view.trafficStopped)
-      trafficTime += dt * trafficSpeed * (1 - 0.78 * shoulder)
+    if (!redLight) trafficTime += dt * trafficSpeed * (1 - 0.78 * shoulder)
     traffic.forEach((auto, i) => {
       const distance = trafficTime + x + i * 17 + trafficOffset
       auto.position.set(x + 32 - (distance % 68), 0, -2.25 - shoulder * 1.5)
@@ -805,6 +813,7 @@ export function cityWorld(
     group,
     part,
     traffic,
+    crossingClear,
     vehicle,
     trunk,
     seats,
