@@ -159,16 +159,6 @@ export function journey(
         )
         ctx.fill()
       }
-      if (t < 10) {
-        ctx.fillStyle = '#fff9db'
-        for (let i = -3; i <= 3; i++)
-          ctx.fillRect(
-            center + (i - 0.35) * w * 0.037,
-            h * 0.415,
-            w * 0.024,
-            h * 0.038,
-          )
-      }
     }
     if (index === 2 && t > 8 && t < 14) {
       ctx.save()
