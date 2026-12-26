@@ -12,6 +12,8 @@
   gap: max(1.2vw, calc(46px - var(--head-size)));
   z-index: 10;
   height: var(--head-size);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 #scene-header .round {
   position: relative;
@@ -43,13 +45,14 @@
   align-items: center;
   justify-content: center;
   white-space: nowrap;
-  font-size: clamp(18px, min(5vw, 4.6vh), 40px);
-  line-height: 1.15;
+  font-size: clamp(18px, min(5vw, 3.5vh), 26px);
+  font-weight: 800;
+  line-height: 1.2;
   letter-spacing: 0.02em;
   color: #164565;
-  paint-order: stroke fill;
-  -webkit-text-stroke: 0.21em white;
-  filter: drop-shadow(0 3px #27749e59);
+  text-shadow:
+    var(--text-halo),
+    0 2px 2px #27749e59;
 }
 #home:not([hidden]) + h1 #logo {
   display: none;
@@ -307,9 +310,6 @@ main #washMeter {
   }
 }
 @media (max-aspect-ratio: 1/1) {
-  #home:not([hidden]) + h1 {
-    font-size: min(5.4vw, 4vh);
-  }
   #site .site-name {
     top: calc(var(--below-head) + 13vw);
     left: 50%;

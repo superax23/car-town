@@ -31,8 +31,7 @@ main[data-mode='site'][data-site='bridge'] #world {
   font-size: min(5vh, 6vw);
   color: #fcb529;
   letter-spacing: 0.2em;
-  -webkit-text-stroke: 2px white;
-  paint-order: stroke fill;
+  text-shadow: var(--text-halo);
 }
 .river {
   position: absolute;

@@ -43,8 +43,7 @@ main[data-mode='service'] :is(#platform, #effects, #car, nav) {
   color: #194666;
 }
 .service-title strong {
-  paint-order: stroke;
-  -webkit-text-stroke: 0.2em #fff;
+  text-shadow: var(--text-halo);
 }
 #service[data-stop='hub'] .service-footer {
   display: none;

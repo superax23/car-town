@@ -68,8 +68,7 @@ main[data-mode='site'] :is(#platform, nav, #extras, #effects) {
   color: #1f5274;
 }
 .site-title {
-  paint-order: stroke fill;
-  -webkit-text-stroke: 0.19em white;
+  text-shadow: var(--text-halo);
   filter: drop-shadow(0 3px #29788b44);
 }
 .work-area {
@@ -90,8 +89,7 @@ main[data-mode='site'] :is(#platform, nav, #extras, #effects) {
   font-size: clamp(25px, 5vh, 51px);
   color: #82573886;
   line-height: 1;
-  paint-order: stroke fill;
-  -webkit-text-stroke: 0.1em white;
+  text-shadow: var(--text-halo);
 }
 .work-stars .won {
   color: #ffbb12;
